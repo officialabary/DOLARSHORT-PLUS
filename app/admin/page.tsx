@@ -1,1 +1,36 @@
-export default function Admin(){return <main className="section"><div className="wrap"><span className="pill">AREA ADMIN · BELUM DIAKTIFKAN</span><h1>Admin DOLARSHORT PLUS</h1><p className="sub">Halaman ini adalah kerangka tampilan. Akses admin wajib dilindungi autentikasi dan role server sebelum dipublikasikan.</p><div className="stats"><div className="stat"><small>Total pengguna</small><strong>—</strong></div><div className="stat"><small>Tautan dibuat</small><strong>—</strong></div><div className="stat"><small>Kunjungan valid</small><strong>—</strong></div><div className="stat"><small>Permintaan payout</small><strong>—</strong></div></div><div className="panel" style={{marginTop:20}}><h3>Kontrol administrator</h3><p className="muted">Manajemen pengguna, moderasi tautan, laporan, pengaturan monetisasi, dan peninjauan payout akan diaktifkan setelah backend dan kebijakan operasional ditetapkan.</p></div></div></main>}
+"use client";
+import { useEffect, useState } from "react";
+import { createClient } from "@supabase/supabase-js";
+const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+type Profile = { id: string; display_name: string | null; created_at: string };
+export default function AdminPage() {
+  const [email, setEmail] = useState("");
+  const [users, setUsers] = useState<Profile[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [msg, setMsg] = useState("");
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { window.location.href = "/login"; return; }
+      setEmail(user.email || "");
+      if (user.email !== "officialabary@gmail.com") { setMsg("Akun ini bukan admin."); setLoading(false); return; }
+      const { data, error } = await supabase.from("profiles").select("id, display_name, created_at").order("created_at", { ascending: false });
+      if (error) setMsg("Gagal load: " + error.message); else setUsers(data || []);
+      setLoading(false);
+    })();
+  }, []);
+  if (loading) return <main style={{ padding: 24 }}>Loading admin...</main>;
+  if (msg) return <main style={{ padding: 24 }}><h1>Admin</h1><p>{msg}</p></main>;
+  return (
+    <main style={{ padding: 24, maxWidth: 800, margin: "0 auto", fontFamily: "sans-serif" }}>
+      <h1>AREA ADMIN - AKTIF</h1>
+      <p>Login sebagai: <b>{email}</b></p>
+      <p>Total user di profiles: <b>{users.length}</b></p>
+      <h2>Daftar User</h2>
+      {users.map((u) => (<p key={u.id}>{u.display_name || "-"} - {new Date(u.created_at).toLocaleString("id-ID")}</p>))}
+      {users.length === 0 && <p>Belum ada user di profiles.</p>}
+      <br />
+      <button onClick={async () => { await supabase.auth.signOut(); window.location.href = "/login"; }}>Logout</button>
+    </main>
+  );
+}
