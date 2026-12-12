@@ -2,43 +2,41 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[#050312] text-white"
-      style={{ backgroundImage: "url('/bg.jpg')", backgroundSize: "cover", backgroundPosition: "center" }}>
-      <div className="min-h-screen bg-black/70 pb-32">
-        <header className="pt-10 text-center">
-          <h1 className="text-4xl font-black tracking-tight">AZKAFAR.TV</h1>
-          <p className="text-cyan-300 tracking-[0.3em] mt-1">DRAMA SHORTS</p>
+    <div style={{ minHeight: "100vh", background: "#050312", color: "white", fontFamily: "sans-serif", backgroundImage: "url('/bg.jpg')", backgroundSize: "cover", backgroundPosition: "center" }}>
+      <div style={{ minHeight: "100vh", background: "rgba(0,0,0,0.7)", paddingBottom: 110 }}>
+        <header style={{ paddingTop: 36, textAlign: "center" }}>
+          <h1 style={{ fontSize: 36, fontWeight: 900, margin: 0 }}>AZKAFAR.TV</h1>
+          <p style={{ color: "#22d3ee", letterSpacing: 5, marginTop: 4, fontSize: 13 }}>DRAMA SHORTS</p>
         </header>
-        <div className="px-4 mt-6">
-          <input placeholder="Search drama, episode..."
-            className="w-full rounded-full bg-white/10 border border-cyan-400/50 px-5 py-3 outline-none" />
+        <div style={{ padding: "0 16px", marginTop: 24 }}>
+          <input placeholder="Search drama, episode..." style={{ width: "100%", boxSizing: "border-box", borderRadius: 999, background: "rgba(255,255,255,0.1)", border: "1px solid rgba(34,211,238,0.5)", padding: "12px 20px", color: "white", outline: "none" }} />
         </div>
-        <section className="px-4 mt-8">
-          <div className="flex justify-between items-center">
-            <h2 className="text-xl font-bold">Trending Now</h2>
-            <span className="text-cyan-300 text-sm">See all</span>
+        <section style={{ padding: "0 16px", marginTop: 30 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>Trending Now</h2>
+            <span style={{ color: "#22d3ee", fontSize: 13 }}>See all &gt;</span>
           </div>
-          <div className="grid grid-cols-3 gap-3 mt-4">
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginTop: 16 }}>
             {[1,2,3].map(i => (
-              <Link key={i} href="/watch/demo" className="rounded-xl overflow-hidden border border-white/10 bg-black/50">
-                <div className="h-36 bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center text-3xl">▶</div>
-                <p className="p-2 text-xs">EP 12 • Drama {i}</p>
+              <Link key={i} href="/watch/demo" style={{ borderRadius: 14, overflow: "hidden", border: "1px solid rgba(255,255,255,0.1)", background: "rgba(0,0,0,0.5)", textDecoration: "none", color: "white" }}>
+                <div style={{ height: 140, background: "linear-gradient(135deg,#7c3aed,#06b6d4)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28 }}>▶</div>
+                <p style={{ padding: 8, fontSize: 12, margin: 0 }}>EP 12 • Drama {i}</p>
               </Link>
             ))}
           </div>
         </section>
-        <section className="px-4 mt-8">
-          <h2 className="text-xl font-bold">Continue Watching</h2>
-          <Link href="/watch/demo" className="block mt-4 rounded-2xl overflow-hidden border border-pink-500/60">
-            <div className="h-52 bg-black/60 flex items-center justify-center">
-              <div className="text-6xl text-pink-400">▶</div>
+        <section style={{ padding: "0 16px", marginTop: 30 }}>
+          <h2 style={{ fontSize: 20, fontWeight: 700 }}>Continue Watching</h2>
+          <Link href="/watch/demo" style={{ display: "block", marginTop: 16, borderRadius: 20, overflow: "hidden", border: "1px solid rgba(236,72,153,0.6)", textDecoration: "none", color: "white" }}>
+            <div style={{ height: 200, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <div style={{ fontSize: 60, color: "#f472b6" }}>▶</div>
             </div>
-            <p className="p-3 text-sm">EP 10 • The Betrayal | 08:32 / 12:45</p>
+            <p style={{ padding: 12, fontSize: 14, margin: 0 }}>EP 10 • The Betrayal | 08:32 / 12:45</p>
           </Link>
         </section>
-        <nav className="fixed bottom-4 left-4 right-4 flex justify-around bg-black/80 border border-pink-500/50 rounded-full py-3 text-xs">
+        <nav style={{ position: "fixed", bottom: 16, left: 16, right: 16, display: "flex", justifyContent: "space-around", background: "rgba(0,0,0,0.85)", border: "1px solid rgba(236,72,153,0.5)", borderRadius: 999, padding: "14px 0", fontSize: 12 }}>
           <span>Home</span><span>Shorts</span>
-          <Link href="/admin/upload">Create</Link>
+          <Link href="/admin/upload" style={{ color: "white", textDecoration: "none" }}>Create</Link>
           <span>Saved</span><span>Profile</span>
         </nav>
       </div>
