@@ -1,37 +1,61 @@
-"use client";
-import { useEffect, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
-const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
+"use client"
+import { useEffect, useState } from "react"
+import { supabase } from "@/lib/supabase"
+
 export default function AdminVideos() {
-  const [videos, setVideos] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    supabase.from("videos").select("*").order("created_at", { ascending: false }).then(({ data }) => {
-      if (data) setVideos(data);
-      setLoading(false);
-    });
-  }, []);
+  const [videos, setVideos] = useState<any[]>([])
+  const [editing, setEditing] = useState<any>(null)
+  const [title, setTitle] = useState("")
+  const [desc, setDesc] = useState("")
+
+  useEffect(() => { load() }, [])
+
+  async function load() {
+    const { data } = await supabase.from("videos").select("*").order("created_at", { ascending: false })
+    setVideos(data || [])
+  }
+
+  async function saveEdit() {
+    const { error } = await supabase.from("videos").update({ title, description: desc }).eq("id", editing.id)
+    if (error) alert("Gagal: " + error.message)
+    else { alert("✅ BERHASIL DIUPDATE!"); setEditing(null); load() }
+  }
+
+  async function deleteVideo(v: any) {
+    if (!confirm(`Hapus ${v.episode} - ${v.title}?`)) return
+    // hapus file dari storage dulu
+    const fileName = v.video_url?.split("/videos/")[1]
+    if (fileName) await supabase.storage.from("videos").remove([decodeURIComponent(fileName)])
+    const { error } = await supabase.from("videos").delete().eq("id", v.id)
+    if (error) alert("Gagal hapus: " + error.message)
+    else { alert("✅ Terhapus!"); load() }
+  }
+
   return (
-    <main style={{ background: "#000", color: "#fff", minHeight: "100vh", padding: 20, fontFamily: "sans-serif", maxWidth: 600, margin: "0 auto" }}>
-      <a href="/admin/upload" style={{ background: "#F97316", color: "#fff", padding: "10px 16px", borderRadius: 20, textDecoration: "none", fontWeight: "bold", display: "inline-block" }}>+ Upload Baru</a>
-      <h1 style={{ fontSize: 22, marginTop: 20 }}>📋 Daftar Video ({videos.length})</h1>
-      {loading && <p>Memuat...</p>}
-      {!loading && videos.length === 0 && <p style={{ color: "#aaa" }}>Belum ada video.</p>}
-      {videos.map((v: any) => (
-        <div key={v.id} style={{ background: "#111", borderRadius: 14, padding: 14, marginBottom: 12, display: "flex", gap: 12, alignItems: "center" }}>
-          <video src={v.video_url} style={{ width: 90, height: 120, objectFit: "cover", borderRadius: 8, background: "#000" }} preload="metadata" />
-          <div style={{ flex: 1 }}>
-            <b style={{ fontSize: 14 }}>{v.title}</b>
-            <p style={{ fontSize: 12, color: "#aaa", margin: "4px 0" }}>{v.drama} • {v.episode}</p>
-            <p style={{ fontSize: 12, color: "#888", margin: 0 }}>{v.caption}</p>
-            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-              <a href={`/admin/edit?id=${v.id}`} style={{ background: "#F97316", color: "#fff", padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: "bold", textDecoration: "none" }}>✏️ Edit Judul & Deskripsi</a>
-              <a href={`/watch?v=${encodeURIComponent(v.video_url)}&t=${encodeURIComponent(v.title)}`} style={{ background: "#222", color: "#fff", padding: "6px 14px", borderRadius: 20, fontSize: 12, textDecoration: "none" }}>Lihat</a>
-            </div>
+    <div style={{background:"#000",minHeight:"100vh",color:"white",padding:16}}>
+      <a href="/admin" style={{color:"white"}}>← Admin</a>
+      <h2 style={{marginTop:10}}>Daftar Video ({videos.length})</h2>
+      <a href="/admin/upload" style={{display:"inline-block",background:"#e50914",color:"white",padding:"10px 16px",borderRadius:10,marginTop:10,fontWeight:"bold"}}>+ Upload Baru</a>
+      {videos.map((v:any) => (
+        <div key={v.id} style={{background:"#111",padding:14,borderRadius:12,marginTop:12}}>
+          <b>{v.drama} - {v.episode}</b>
+          <p style={{color:"#aaa",fontSize:13}}>{v.title}</p>
+          <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>
+            <button onClick={() => { setEditing(v); setTitle(v.title); setDesc(v.description||"") }} style={{background:"#222",color:"white",padding:"8px 12px",borderRadius:8,border:"none"}}>✏️ Edit Judul & Deskripsi</button>
+            <a href={`/watch?v=${v.id}`} style={{background:"#222",color:"white",padding:"8px 12px",borderRadius:8}}>Lihat</a>
+            <button onClick={() => deleteVideo(v)} style={{background:"#ff0000",color:"white",padding:"8px 12px",borderRadius:8,border:"none",fontWeight:"bold"}}>🗑️ Hapus</button>
           </div>
         </div>
       ))}
-      <a href="/" style={{ color: "#F97316", textDecoration: "none", display: "block", textAlign: "center", marginTop: 20 }}>← Kembali ke Beranda</a>
-    </main>
-  );
+      {editing && (
+        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.9)",padding:20}}>
+          <h3>Edit {editing.episode}</h3>
+          <input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Judul" style={{width:"100%",padding:12,borderRadius:10,background:"#222",color:"white",border:"none",marginTop:12}} />
+          <textarea value={desc} onChange={e=>setDesc(e.target.value)} placeholder="Deskripsi" style={{width:"100%",padding:12,borderRadius:10,background:"#222",color:"white",border:"none",marginTop:10,minHeight:100}} />
+          <button onClick={saveEdit} style={{width:"100%",padding:14,background:"#e50914",color:"white",borderRadius:10,border:"none",fontWeight:"bold",marginTop:12}}>SIMPAN PERUBAHAN</button>
+          <button onClick={()=>setEditing(null)} style={{width:"100%",padding:12,background:"transparent",color:"#aaa",border:"none",marginTop:8}}>Batal</button>
+        </div>
+      )}
+    </div>
+  )
 }
