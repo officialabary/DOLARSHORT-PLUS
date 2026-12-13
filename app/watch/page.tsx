@@ -21,14 +21,15 @@ function WatchContent() {
 
   async function loadVideo(vid: string) {
     const { data } = await supabase.from("videos").select("*").eq("id", vid).single()
-    if (!data) return
-    setVideo(data)
-    const { data: all } = await supabase.from("videos").select("*").eq("drama", data.drama).order("episode", { ascending: true })
-    setList(all || [])
+    if (data) {
+      setVideo(data)
+      const { data: all } = await supabase.from("videos").select("*").eq("drama", data.drama).order("episode", { ascending: true })
+      setList(all || [])
+    }
   }
 
   function getEpNum(ep: string) {
-    const m = ep?.match(/\d+/)
+    const m = ep.match(/\d+/)
     return m ? parseInt(m[0]) : 1
   }
 
@@ -47,6 +48,17 @@ function WatchContent() {
     }
   }
 
+  // BARU: VIDEO HABIS -> IKLAN -> AUTO NEXT
+  function handleVideoEnded() {
+    if (!video || list.length === 0) return
+    const idx = list.findIndex((v) => v.id === video.id)
+    const next = list[idx + 1]
+    if (!next) return
+    setTargetEp(next)
+    setShowAd(true)
+    setCount(5)
+  }
+
   useEffect(() => {
     if (!showAd) return
     if (count <= 0) return
@@ -55,6 +67,7 @@ function WatchContent() {
   }, [showAd, count])
 
   function finishAd() {
+    if (!targetEp) return
     const newUnlocked = [...unlocked, targetEp.id]
     setUnlocked(newUnlocked)
     localStorage.setItem("unlocked_eps", JSON.stringify(newUnlocked))
@@ -62,41 +75,42 @@ function WatchContent() {
     window.location.href = `/watch?v=${targetEp.id}`
   }
 
-  if (!video) return <div style={{color:"white",padding:20}}>Loading...</div>
+  if (!video) return <div style={{ color: "white", padding: 20 }}>Loading...</div>
 
   return (
-    <div style={{background:"#000",minHeight:"100vh",color:"white",padding:12}}>
-      <a href="/" style={{color:"white"}}>← Kembali</a>
-      <h2 style={{marginTop:10}}>{video.drama} - {video.episode}</h2>
-      <video src={video.video_url} controls autoPlay style={{width:"100%",borderRadius:12,marginTop:10}} />
-      <h3 style={{marginTop:10}}>{video.title}</h3>
-      <p style={{color:"#aaa"}}>{video.description}</p>
-      <h3 style={{marginTop:20}}>📺 Semua Episode ({list.length}) - EP 1 Gratis, Lainnya Kunci Iklan</h3>
-      {list.map((v:any) => {
+    <div style={{ background: "#000", minHeight: "100vh", color: "white", padding: 12 }}>
+      <a href="/" style={{ color: "white" }}>← Kembali</a>
+      <h2 style={{ marginTop: 10 }}>{video.drama} - {video.episode}</h2>
+      <video src={video.video_url} controls autoPlay onEnded={handleVideoEnded} style={{ width: "100%", borderRadius: 12, marginTop: 10 }} />
+      <h3 style={{ marginTop: 10 }}>{video.title}</h3>
+      <p style={{ color: "#aaa" }}>{video.description}</p>
+      <h3 style={{ marginTop: 20 }}>📺 Semua Episode ({list.length}) - EP 1 Gratis, Lainnya Kunci Iklan</h3>
+      {list.map((v: any) => {
         const locked = isLocked(v)
         return (
-          <div key={v.id} onClick={() => clickEp(v)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",background: v.id===video.id ? "#333" : "#111",padding:12,borderRadius:10,marginTop:8,cursor:"pointer"}}>
-            <span>{locked ? "🔒 " : "▶️ "}{v.episode} - {v.title?.slice(0,40)}</span>
+          <div key={v.id} onClick={() => clickEp(v)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 12, marginTop: 8, background: "#111", borderRadius: 10, cursor: "pointer" }}>
+            <span>{locked ? "🔒 " : "▶️ "}{v.episode} - {v.title?.slice(0, 40)}</span>
             <span>{locked ? "Nonton Iklan" : "Nonton"}</span>
           </div>
         )
       })}
+
       {showAd && (
-        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.95)",zIndex:999,padding:20,overflowY:"auto"}}>
-          <h2 style={{textAlign:"center"}}>🔒 Episode Terkunci</h2>
-          <p style={{textAlign:"center",color:"#aaa"}}>Nonton iklan sampai habis untuk membuka {targetEp?.episode}</p>
-          <div style={{background:"#111",padding:15,borderRadius:12,textAlign:"center",marginTop:15}}>
-            <p style={{fontSize:12,color:"#888"}}>IKLAN - ADSTERRA</p>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.95)", zIndex: 999, padding: 20, overflowY: "auto" }}>
+          <h2 style={{ textAlign: "center" }}>🔒 Episode Terkunci</h2>
+          <p style={{ textAlign: "center", color: "#aaa" }}>Nonton iklan sampai habis untuk membuka {targetEp?.episode}</p>
+          <div style={{ textAlign: "center", padding: 15, border: "1px solid #333", borderRadius: 12, marginTop: 15 }}>
+            <p style={{ fontSize: 12, color: "#888" }}>IKLAN - ADSTERRA</p>
             <div id="container-52017442746d775cdc9dd0c2f1293824"></div>
-            <p style={{marginTop:10}}>⏳ Tunggu {count} detik...</p>
-            <div style={{background:"#222",height:8,borderRadius:99,overflow:"hidden",marginTop:10}}>
-              <div style={{width:`${((15-count)/15)*100}%`,background:"#e50914",height:"100%",transition:"width 1s"}}></div>
+            <p style={{ fontSize: 12, color: "#888", marginTop: 10 }}>Video berikutnya jalan otomatis setelah iklan</p>
+            <div style={{ background: "#222", height: 8, borderRadius: 99, overflow: "hidden", marginTop: 10 }}>
+              <div style={{ width: `${((15 - count) / 15) * 100}%`, background: "#e50914", height: "100%", transition: "width 1s" }}></div>
             </div>
+            <button onClick={finishAd} disabled={count > 0} style={{ width: "100%", padding: 16, marginTop: 20, borderRadius: 12, background: count > 0 ? "#333" : "#e50914", color: "white", fontSize: 16 }}>
+              {count > 0 ? `Tunggu (${count}) detik...` : `▶️ Lanjut ke ${targetEp?.episode}`}
+            </button>
+            <button onClick={() => setShowAd(false)} style={{ width: "100%", padding: 12, marginTop: 10, background: "transparent", color: "#aaa", border: "none" }}>Batal</button>
           </div>
-          <button onClick={finishAd} disabled={count>0} style={{width:"100%",padding:16,marginTop:20,borderRadius:12,background: count>0 ? "#444" : "#e50914",color:"white",fontWeight:"bold",fontSize:16,border:"none"}}>
-            {count>0 ? `Tunggu ${count} detik...` : `✅ Iklan Selesai, Buka ${targetEp?.episode}`}
-          </button>
-          <button onClick={()=>setShowAd(false)} style={{width:"100%",padding:12,marginTop:10,background:"transparent",color:"#aaa",border:"none"}}>Batal</button>
         </div>
       )}
     </div>
@@ -105,4 +119,4 @@ function WatchContent() {
 
 export default function WatchPage() {
   return <Suspense><WatchContent /></Suspense>
-                              }
+  }
