@@ -73,11 +73,10 @@ function WatchContent() {
     if (!video) return;
     const idx = episodes.findIndex((ep) => ep.video_url === video.video_url);
     const nextEp = episodes[idx + 1];
-    if (!nextEp) { alert("Ini episode terakhir. Total episode: " + episodes.length); return; }
+    if (!nextEp) return;
     startAd(nextEp);
   }
 
-  // PENGAMAN 1: kalo video udah mau abis, langsung trigger
   function handleTimeUpdate(e: any) {
     const v = e.target;
     if (!v.duration || !isFinite(v.duration)) return;
@@ -89,19 +88,26 @@ function WatchContent() {
 
   if (status) return <div style={{ padding: 20, color: "#fff", background: "transparent", minHeight: "100vh" }}>{status}</div>;
   const isActive = (ep: Video) => ep.video_url === vParam;
+  const nextEp = video ? episodes[episodes.findIndex((ep) => ep.video_url === video.video_url) + 1] : null;
 
   return (
     <div style={{ background: "transparent", color: "#fff", minHeight: "100vh", padding: 16 }}>
-      <button onClick={() => router.push("/")} style={{ marginBottom: 12 }}>← Kembali</button>
-      <h1>{video?.title}</h1>
-      {video && <video key={video.video_url} src={video.video_url} controls autoPlay playsInline onEnded={goNextAuto} onTimeUpdate={handleTimeUpdate} style={{ width: "100%", maxHeight: "70vh", background: "#000", borderRadius: 12 }} />}
-      <p>{video?.description}</p>
-      <p style={{ color: "#888", fontSize: 13 }}>Drama: {video?.drama} | Episode: {video?.episode} | Total: {episodes.length}</p>
+      <button onClick={() => router.push("/")} style={{ marginBottom: 12, background: "rgba(255,255,255,0.1)", color: "#fff", border: "1px solid rgba(255,255,255,0.15)", padding: "8px 14px", borderRadius: 20 }}>← Kembali</button>
+      <h1 style={{ fontSize: 20, lineHeight: 1.3 }}>{video?.title}</h1>
+      {video && <video key={video.video_url} src={video.video_url} controls autoPlay playsInline onEnded={goNextAuto} onTimeUpdate={handleTimeUpdate} style={{ width: "100%", maxHeight: "70vh", background: "#000", borderRadius: 16 }} />}
+      <p style={{ color: "#ccc", fontSize: 14, lineHeight: 1.5 }}>{video?.description}</p>
 
-      {/* TOMBOL TES - HAPUS AJA KALO UDAH JALAN */}
-      <button onClick={goNextAuto} style={{ background: "#f97316", color: "#fff", padding: "10px 16px", borderRadius: 10, border: "none", fontWeight: "bold", width: "100%", marginBottom: 12 }}>🧪 TES: Video Abis - Munculin Iklan + Auto Next</button>
+      {nextEp && (
+        <div style={{ margin: "16px 0", padding: 14, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div>
+            <div style={{ fontSize: 12, color: "#aaa" }}>Berikutnya</div>
+            <div style={{ fontWeight: "bold", fontSize: 14, marginTop: 2 }}>EP {nextEp.episode} • {nextEp.title}</div>
+          </div>
+          <div style={{ fontSize: 20 }}>▶</div>
+        </div>
+      )}
 
-      <h3 style={{ marginTop: 8 }}>Episode Lain</h3>
+      <h3 style={{ marginTop: 20 }}>Episode Lain</h3>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {episodes.map((ep, idx) => (
           <button key={ep.id} onClick={() => clickEp(ep)} style={{ display: "flex", gap: 12, alignItems: "center", textAlign: "left", background: isActive(ep) ? "#e50914" : "rgba(255,255,255,0.08)", color: "#fff", padding: 10, borderRadius: 12, border: "1px solid rgba(255,255,255,0.1)", width: "100%" }}>
@@ -120,11 +126,10 @@ function WatchContent() {
       {showAd && (
         <div style={{ position: "fixed", inset: 0, background: "#000", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 99, padding: 20, textAlign: "center" }}>
           <p style={{ fontSize: 60, margin: 0 }}>📺</p>
-          <h2 style={{ margin: "12px 0 6px" }}>Iklan Sedang Diputar</h2>
-          <p style={{ color: "#aaa", margin: "0 0 16px" }}>Iklan dibuka di tab baru.<br/>Tutup / liat sebentar, terus balik ke sini.</p>
+          <h2 style={{ margin: "12px 0 6px" }}>Memuat Video Berikutnya...</h2>
+          <p style={{ color: "#aaa", margin: "0 0 16px" }}>Mohon tunggu sebentar.</p>
           <p style={{ fontSize: 64, fontWeight: "bold", margin: "8px 0" }}>{countdown}</p>
           <p>Video berikutnya terbuka otomatis dalam {countdown} detik...</p>
-          <p style={{ color: "#888", fontSize: 13 }}>Gak usah pencet apa-apa</p>
         </div>
       )}
     </div>
