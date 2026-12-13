@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
@@ -7,7 +7,7 @@ const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env
 
 type Video = { id: string; title: string; description: string; video_url: string; thumbnail_url: string; series: string; episode: number };
 
-export default function WatchPage() {
+function WatchContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const id = searchParams.get("v") || "";
@@ -17,36 +17,22 @@ export default function WatchPage() {
   const [showAd, setShowAd] = useState(false);
   const [countdown, setCountdown] = useState(15);
   const [pendingEp, setPendingEp] = useState<Video | null>(null);
-  const [canPlay, setCanPlay] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => { loadVideo(); }, [id]);
 
   async function loadVideo() {
     if (!id) { setStatus("ID kosong"); return; }
-    // Kalau yang dikirim link langsung, langsung putar tanpa cari di database
     if (id.startsWith("http")) {
       setVideo({ id: id, title: "Video", description: "", video_url: id, thumbnail_url: "", series: "", episode: 0 });
-      setStatus(""); setCanPlay(true);
-      loadEpisodes(""); return;
+      setStatus(""); return;
     }
     const { data, error } = await supabase.from("videos").select("*").order("episode", { ascending: true });
     if (error) { setStatus("Error: " + error.message); return; }
     const mapped = (data || []).map((r: any) => ({ id: String(r.id), title: r.title || "Video", description: r.description || "", video_url: r.video_url || r.file_url || "", thumbnail_url: r.thumbnail_url || "", series: r.series || "", episode: Number(r.episode) || 0 }));
     const found = mapped.find((v) => v.id === String(id) || v.video_url === id);
     if (!found) { setStatus(`Video tidak ditemukan. ID: ${id} | Total: ${mapped.length}`); return; }
-    setVideo(found); setStatus(""); setCanPlay(true);
-    loadEpisodes(found.series, mapped);
-  }
-
-  async function loadEpisodes(series?: string, preloaded?: Video[]) {
-    let list = preloaded;
-    if (!list) {
-      const { data } = await supabase.from("videos").select("*").order("episode", { ascending: true });
-      list = (data || []).map((r: any) => ({ id: String(r.id), title: r.title || "Video", description: r.description || "", video_url: r.video_url || r.file_url || "", thumbnail_url: r.thumbnail_url || "", series: r.series || "", episode: Number(r.episode) || 0 }));
-    }
-    if (series) list = list.filter((v) => v.series === series);
-    setEpisodes(list);
+    setVideo(found); setStatus("");
+    if (found.series) setEpisodes(mapped.filter((v) => v.series === found.series)); else setEpisodes(mapped);
   }
 
   function clickEp(ep: Video) {
@@ -63,7 +49,7 @@ export default function WatchPage() {
     <div style={{ background: "#000", color: "#fff", minHeight: "100vh", padding: 16 }}>
       <button onClick={() => router.push("/")} style={{ marginBottom: 12 }}>← Kembali</button>
       <h1>{video?.title}</h1>
-      {video && <video ref={videoRef} src={video.video_url} controls autoPlay playsInline style={{ width: "100%", maxHeight: "70vh", background: "#000" }} />}
+      {video && <video src={video.video_url} controls autoPlay playsInline style={{ width: "100%", maxHeight: "70vh", background: "#000" }} />}
       <p>{video?.description}</p>
       <h3 style={{ marginTop: 20 }}>Episode Lain</h3>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
@@ -83,4 +69,8 @@ export default function WatchPage() {
       )}
     </div>
   );
+}
+
+export default function WatchPage() {
+  return <Suspense fallback={<div style={{ padding: 20, background: "#000", color: "#fff" }}>Loading...</div>}><WatchContent /></Suspense>;
 }
