@@ -20,12 +20,21 @@ function WatchContent() {
 
   useEffect(() => { loadVideo(); }, [id]);
 
+  // Load Native Banner Adsterra pas iklan muncul
+  useEffect(() => {
+    if (!showAd) return;
+    const s = document.createElement("script");
+    s.async = true; s.setAttribute("data-cfasync", "false");
+    s.src = "https://candidlymystified.com/bd13c5d76ea8e5a01a7c9d1b0a1e2f3a/invoke.js";
+    document.getElementById("adsterra-native-box")?.appendChild(s);
+    return () => { s.remove(); };
+  }, [showAd]);
+
   async function loadVideo() {
     if (!id) { setStatus("ID kosong"); return; }
     const { data, error } = await supabase.from("videos").select("*").order("episode", { ascending: true });
     if (error) { setStatus("Error: " + error.message); return; }
     const mapped = (data || []).map((r: any) => ({ id: String(r.id), title: r.title || "Video", description: r.description || "", video_url: r.video_url || r.file_url || "", thumbnail_url: r.thumbnail_url || "", series: r.series || "", episode: Number(r.episode) || 0 }));
-    // Selalu isi daftar episode, biar tombol EP bisa diklik
     setEpisodes(mapped);
     if (id.startsWith("http")) {
       const byUrl = mapped.find((v) => v.video_url === id);
@@ -64,10 +73,13 @@ function WatchContent() {
         ))}
       </div>
       {showAd && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.95)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 99 }}>
-          <p>IKLAN</p>
-          <p style={{ fontSize: 48 }}>{countdown}</p>
-          <p>Tunggu {countdown} detik...</p>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.95)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 99, padding: 16, textAlign: "center" }}>
+          <p style={{ color: "#aaa", fontSize: 12 }}>IKLAN - ADSTERRA</p>
+          <div id="adsterra-native-box" style={{ width: "100%", maxWidth: 400, minHeight: 250, background: "#111", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+            <div id="container-bd13c5d76ea8e5a01a7c9d1b0a1e2f3a"></div>
+          </div>
+          <p style={{ fontSize: 48, margin: "12px 0 0" }}>{countdown}</p>
+          <p>Tunggu {countdown} detik... Tutup tab iklan yang kebuka kalo ada.</p>
           {countdown === 0 && <button onClick={lanjut} style={{ background: "#e50914", color: "#fff", padding: "12px 24px", borderRadius: 8, border: "none", fontSize: 18 }}>Lanjut →</button>}
         </div>
       )}
