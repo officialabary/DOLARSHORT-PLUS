@@ -2,7 +2,7 @@
   "name": "AZKAFAR.TV",
   "short_name": "AZKAFAR.TV",
   "description": "Nonton Drama Pendek - AZKAFAR.TV",
-  "start_url": "/",
+  "start_url": "/admin",
   "display": "standalone",
   "background_color": "#0a0a12",
   "theme_color": "#0a0a12",
