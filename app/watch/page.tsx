@@ -48,19 +48,19 @@ function WatchContent() {
 
   function lanjut() { if (!pendingEp) return; setShowAd(false); router.push(`/watch?v=${pendingEp.id}`); }
 
-  if (status) return <div style={{ padding: 20, color: "#fff", background: "#000", minHeight: "100vh" }}>{status}</div>;
+  if (status) return <div style={{ padding: 20, color: "#fff", background: "transparent", minHeight: "100vh" }}>{status}</div>;
   const isActive = (ep: Video) => ep.id === id || ep.video_url === id;
 
   return (
-    <div style={{ background: "#000", color: "#fff", minHeight: "100vh", padding: 16 }}>
+    <div style={{ background: "transparent", color: "#fff", minHeight: "100vh", padding: 16 }}>
       <button onClick={() => router.push("/")} style={{ marginBottom: 12 }}>← Kembali</button>
       <h1>{video?.title}</h1>
-      {video && <video src={video.video_url} controls autoPlay playsInline style={{ width: "100%", maxHeight: "70vh", background: "#000" }} />}
+      {video && <video src={video.video_url} controls autoPlay playsInline style={{ width: "100%", maxHeight: "70vh", background: "#000", borderRadius: 12 }} />}
       <p>{video?.description}</p>
       <h3 style={{ marginTop: 20 }}>Episode Lain</h3>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {episodes.map((ep, idx) => (
-          <button key={ep.id} onClick={() => clickEp(ep)} style={{ display: "flex", gap: 12, alignItems: "center", textAlign: "left", background: isActive(ep) ? "#e50914" : "#1a1a1a", color: "#fff", padding: 10, borderRadius: 12, border: "none", width: "100%" }}>
+          <button key={ep.id} onClick={() => clickEp(ep)} style={{ display: "flex", gap: 12, alignItems: "center", textAlign: "left", background: isActive(ep) ? "#e50914" : "rgba(255,255,255,0.08)", color: "#fff", padding: 10, borderRadius: 12, border: "1px solid rgba(255,255,255,0.1)", width: "100%" }}>
             <div style={{ width: 110, height: 150, flexShrink: 0, background: "#333", borderRadius: 8, overflow: "hidden", position: "relative" }}>
               {ep.thumbnail_url ? (
                 <img src={ep.thumbnail_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
@@ -96,5 +96,5 @@ function WatchContent() {
 }
 
 export default function WatchPage() {
-  return <Suspense fallback={<div style={{ padding: 20, background: "#000", color: "#fff" }}>Loading...</div>}><WatchContent /></Suspense>;
+  return <Suspense fallback={<div style={{ padding: 20, background: "transparent", color: "#fff" }}>Loading...</div>}><WatchContent /></Suspense>;
 }
