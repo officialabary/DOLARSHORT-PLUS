@@ -1,134 +1,86 @@
 "use client";
-
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@supabase/supabase-js";
 
-type Video = {
-  id: string;
-  title: string;
-  description: string;
-  video_url: string;
-  thumbnail_url: string;
-  series: string;
-  episode: number;
-};
+const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 
-function epNum(ep: any) {
-  const n = parseInt(String(ep).replace(/[^0-9]/g, ""));
-  return isNaN(n) ? 0 : n;
-}
-function mapRow(r: any): Video {
-  return {
-    id: String(r.id),
-    title: r.title || "",
-    description: r.caption || r.description || "",
-    video_url: r.video_url || "",
-    thumbnail_url: r.thumbnail_url || r.thumbnail || r.cover || "",
-    series: r.drama || r.series || "",
-    episode: epNum(r.episode),
-  };
-}
+type Video = { id: string; title: string; description: string; video_url: string; thumbnail_url: string; series: string; episode: number };
 
-function WatchContent() {
+export default function WatchPage() {
+  const searchParams = useSearchParams();
   const router = useRouter();
-  const search = useSearchParams();
-  const id = search.get("v");
+  const id = searchParams.get("v") || "";
   const [video, setVideo] = useState<Video | null>(null);
-  const [list, setList] = useState<Video[]>([]);
-  const [unlocked, setUnlocked] = useState<string[]>([]);
-  const [showAd, setShowAd] = useState(false);
-  const [count, setCount] = useState(15);
-  const [targetEp, setTargetEp] = useState<Video | null>(null);
+  const [episodes, setEpisodes] = useState<Video[]>([]);
   const [status, setStatus] = useState("Loading...");
-  const [videoError, setVideoError] = useState(false);
+  const [showAd, setShowAd] = useState(false);
+  const [countdown, setCountdown] = useState(15);
+  const [pendingEp, setPendingEp] = useState<Video | null>(null);
+  const [canPlay, setCanPlay] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => { loadVideo(); }, [id]);
 
   async function loadVideo() {
-    if (!id) { setStatus("ID video kosong"); return; }
-    setVideo(null); setVideoError(false); setStatus("Loading...");
-    const { data: all, error } = await supabase.from("videos").select("*");
-    if (error) { setStatus("Gagal ambil data: " + error.message); return; }
-    if (!all || all.length === 0) { setStatus("Tabel videos kosong!"); return; }
-    const mapped = all.map(mapRow);
-    const found = mapped.find((v) => v.id === String(id));
-    if (!found) { setStatus("Video tidak ditemukan. ID: " + id + " | Total: " + mapped.length); return; }
-    setVideo(found);
-    const same = mapped.filter((v) => v.series === found.series).sort((a, b) => a.episode - b.episode);
-    setList(same.length > 0 ? same : mapped.sort((a, b) => a.episode - b.episode));
-    setUnlocked(JSON.parse(localStorage.getItem("unlocked_eps") || "[]"));
+    if (!id) { setStatus("ID kosong"); return; }
+    // Kalau yang dikirim link langsung, langsung putar tanpa cari di database
+    if (id.startsWith("http")) {
+      setVideo({ id: id, title: "Video", description: "", video_url: id, thumbnail_url: "", series: "", episode: 0 });
+      setStatus(""); setCanPlay(true);
+      loadEpisodes(""); return;
+    }
+    const { data, error } = await supabase.from("videos").select("*").order("episode", { ascending: true });
+    if (error) { setStatus("Error: " + error.message); return; }
+    const mapped = (data || []).map((r: any) => ({ id: String(r.id), title: r.title || "Video", description: r.description || "", video_url: r.video_url || r.file_url || "", thumbnail_url: r.thumbnail_url || "", series: r.series || "", episode: Number(r.episode) || 0 }));
+    const found = mapped.find((v) => v.id === String(id) || v.video_url === id);
+    if (!found) { setStatus(`Video tidak ditemukan. ID: ${id} | Total: ${mapped.length}`); return; }
+    setVideo(found); setStatus(""); setCanPlay(true);
+    loadEpisodes(found.series, mapped);
   }
 
-  useEffect(() => {
-    if (showAd && count > 0) {
-      const t = setTimeout(() => setCount(count - 1), 1000);
-      return () => clearTimeout(t);
+  async function loadEpisodes(series?: string, preloaded?: Video[]) {
+    let list = preloaded;
+    if (!list) {
+      const { data } = await supabase.from("videos").select("*").order("episode", { ascending: true });
+      list = (data || []).map((r: any) => ({ id: String(r.id), title: r.title || "Video", description: r.description || "", video_url: r.video_url || r.file_url || "", thumbnail_url: r.thumbnail_url || "", series: r.series || "", episode: Number(r.episode) || 0 }));
     }
-  }, [showAd, count]);
+    if (series) list = list.filter((v) => v.series === series);
+    setEpisodes(list);
+  }
 
   function clickEp(ep: Video) {
-    const isUnlocked = unlocked.includes(String(ep.id)) || ep.episode === 1;
-    if (isUnlocked) { setVideo(null); window.location.replace(`/watch?v=${ep.id}`); return; }
-    setTargetEp(ep); setCount(15); setShowAd(true);
+    if (ep.id === id) return;
+    setPendingEp(ep); setShowAd(true); setCountdown(15);
+    const timer = setInterval(() => { setCountdown((c) => { if (c <= 1) { clearInterval(timer); return 0; } return c - 1; }); }, 1000);
   }
 
-  function finishAd() {
-    if (!targetEp) return;
-    const nu = [...unlocked, String(targetEp.id)];
-    setUnlocked(nu); localStorage.setItem("unlocked_eps", JSON.stringify(nu));
-    setShowAd(false); setVideo(null);
-    window.location.replace(`/watch?v=${targetEp.id}`);
-  }
+  function lanjut() { if (!pendingEp) return; setShowAd(false); router.push(`/watch?v=${pendingEp.id}`); }
 
-  if (!video) return <div className="p-10 text-center text-white bg-black min-h-screen">{status}</div>;
-
-  const nextEp = list.find((v) => v.episode === video.episode + 1);
-  const prevEp = list.find((v) => v.episode === video.episode - 1);
+  if (status) return <div style={{ padding: 20, color: "#fff", background: "#000", minHeight: "100vh" }}>{status}</div>;
 
   return (
-    <div className="min-h-screen bg-black text-white p-4">
-      <button onClick={() => router.push("/")} className="mb-4 text-gray-300">← Beranda</button>
-      <h1 className="text-xl font-bold mb-2">{video.title}</h1>
-      {videoError && <div className="bg-red-600 p-3 rounded mb-2">⚠️ Video gagal dimuat! Link rusak / kosong: {video.video_url || "(KOSONG)"}</div>}
-      <video key={video.id} src={video.video_url} controls autoPlay playsInline onEnded={() => { if (nextEp) clickEp(nextEp); }} onError={() => setVideoError(true)} className="w-full max-h-[70vh] bg-black rounded" />
-      <p className="mt-2 text-sm text-gray-400">Episode {video.episode} • {video.series}</p>
-      <p className="text-gray-400 mb-4">{video.description}</p>
-      <div className="flex gap-3 mb-6">
-        <button disabled={!prevEp} onClick={() => prevEp && clickEp(prevEp)} className="px-4 py-2 bg-gray-700 rounded disabled:opacity-30">← Prev</button>
-        <button disabled={!nextEp} onClick={() => nextEp && clickEp(nextEp)} className="px-4 py-2 bg-red-600 rounded disabled:opacity-30">Next →</button>
-      </div>
-      <h2 className="font-bold mb-2">Episode Lainnya</h2>
-      <div className="grid grid-cols-2 gap-3">
-        {list.map((ep) => {
-          const isLocked = !unlocked.includes(String(ep.id)) && ep.episode !== 1;
-          return (
-            <button key={ep.id} onClick={() => clickEp(ep)} className="relative text-left p-2 rounded bg-gray-800">
-              {ep.thumbnail_url ? <img src={ep.thumbnail_url} className="w-full rounded mb-1" /> : <div className="w-full h-24 bg-gray-700 rounded mb-1 flex items-center justify-center">▶️ EP {ep.episode}</div>}
-              <p className="text-sm">{ep.title} - EP {ep.episode}</p>
-              {isLocked && <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-3xl">🔒</span>}
-            </button>
-          );
-        })}
+    <div style={{ background: "#000", color: "#fff", minHeight: "100vh", padding: 16 }}>
+      <button onClick={() => router.push("/")} style={{ marginBottom: 12 }}>← Kembali</button>
+      <h1>{video?.title}</h1>
+      {video && <video ref={videoRef} src={video.video_url} controls autoPlay playsInline style={{ width: "100%", maxHeight: "70vh", background: "#000" }} />}
+      <p>{video?.description}</p>
+      <h3 style={{ marginTop: 20 }}>Episode Lain</h3>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        {episodes.map((ep) => (
+          <button key={ep.id} onClick={() => clickEp(ep)} style={{ background: ep.id === id ? "#e50914" : "#222", color: "#fff", padding: "10px 14px", borderRadius: 8, border: "none" }}>
+            EP {ep.episode || ep.title}
+          </button>
+        ))}
       </div>
       {showAd && (
-        <div className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4">
-          <div className="bg-white text-black p-6 rounded text-center max-w-sm w-full">
-            <h2 className="text-xl font-bold mb-2">Iklan</h2>
-            <div id="container-520174442744d775dcde"></div>
-            <p className="my-3">Tunggu {count} detik...</p>
-            <button disabled={count > 0} onClick={finishAd} className="px-4 py-2 bg-red-600 text-white rounded disabled:opacity-30">{count > 0 ? `Tunggu ${count}s` : `Lanjut ke EP ${targetEp?.episode}`}</button>
-          </div>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.95)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 99 }}>
+          <p>IKLAN</p>
+          <p style={{ fontSize: 48 }}>{countdown}</p>
+          <p>Tunggu {countdown} detik...</p>
+          {countdown === 0 && <button onClick={lanjut} style={{ background: "#e50914", color: "#fff", padding: "12px 24px", borderRadius: 8, border: "none", fontSize: 18 }}>Lanjut →</button>}
         </div>
       )}
     </div>
-  );
-}
-
-export default function WatchPage() {
-  return (
-    <Suspense fallback={<div className="p-10 text-center text-white bg-black min-h-screen">Loading...</div>}>
-      <WatchContent />
-    </Suspense>
   );
 }
