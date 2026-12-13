@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
@@ -18,6 +18,7 @@ function WatchContent() {
   const [showAd, setShowAd] = useState(false);
   const [countdown, setCountdown] = useState(15);
   const [pendingEp, setPendingEp] = useState<Video | null>(null);
+  const timerRef = useRef<any>(null);
 
   useEffect(() => { loadVideo(); }, [id]);
 
@@ -39,11 +40,30 @@ function WatchContent() {
     if (found.series) setEpisodes(mapped.filter((v) => v.series === found.series));
   }
 
+  function startAd(nextEp: Video) {
+    window.open(AD_LINK, "_blank");
+    setPendingEp(nextEp); setShowAd(true); setCountdown(15);
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      setCountdown((c) => {
+        if (c <= 1) { clearInterval(timerRef.current); return 0; }
+        return c - 1;
+      });
+    }, 1000);
+  }
+
   function clickEp(ep: Video) {
     if (ep.id === id || ep.video_url === id) return;
-    window.open(AD_LINK, "_blank");
-    setPendingEp(ep); setShowAd(true); setCountdown(15);
-    const timer = setInterval(() => { setCountdown((c) => { if (c <= 1) { clearInterval(timer); return 0; } return c - 1; }); }, 1000);
+    startAd(ep);
+  }
+
+  // INI YANG BARU: VIDEO ABIS -> OTOMATIS IKLAN -> EPISODE BERIKUTNYA
+  function handleEnded() {
+    if (!video) return;
+    const idx = episodes.findIndex((ep) => ep.id === video.id || ep.video_url === video.video_url);
+    const nextEp = episodes[idx + 1];
+    if (!nextEp) return;
+    startAd(nextEp);
   }
 
   function lanjut() { if (!pendingEp) return; setShowAd(false); router.push(`/watch?v=${pendingEp.id}`); }
@@ -55,7 +75,7 @@ function WatchContent() {
     <div style={{ background: "transparent", color: "#fff", minHeight: "100vh", padding: 16 }}>
       <button onClick={() => router.push("/")} style={{ marginBottom: 12 }}>← Kembali</button>
       <h1>{video?.title}</h1>
-      {video && <video src={video.video_url} controls autoPlay playsInline style={{ width: "100%", maxHeight: "70vh", background: "#000", borderRadius: 12 }} />}
+      {video && <video src={video.video_url} controls autoPlay playsInline onEnded={handleEnded} style={{ width: "100%", maxHeight: "70vh", background: "#000", borderRadius: 12 }} />}
       <p>{video?.description}</p>
       <h3 style={{ marginTop: 20 }}>Episode Lain</h3>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
