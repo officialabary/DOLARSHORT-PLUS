@@ -4,6 +4,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+const AD_LINK = "https://asiafilm.org/4/bdbc5525d9985fb792fb7b3b7c6d2edf";
 
 type Video = { id: string; title: string; description: string; video_url: string; thumbnail_url: string; series: string; episode: number };
 
@@ -19,16 +20,6 @@ function WatchContent() {
   const [pendingEp, setPendingEp] = useState<Video | null>(null);
 
   useEffect(() => { loadVideo(); }, [id]);
-
-  // Load Native Banner Adsterra pas iklan muncul
-  useEffect(() => {
-    if (!showAd) return;
-    const s = document.createElement("script");
-    s.async = true; s.setAttribute("data-cfasync", "false");
-    s.src = "https://candidlymystified.com/bd13c5d76ea8e5a01a7c9d1b0a1e2f3a/invoke.js";
-    document.getElementById("adsterra-native-box")?.appendChild(s);
-    return () => { s.remove(); };
-  }, [showAd]);
 
   async function loadVideo() {
     if (!id) { setStatus("ID kosong"); return; }
@@ -50,6 +41,8 @@ function WatchContent() {
 
   function clickEp(ep: Video) {
     if (ep.id === id || ep.video_url === id) return;
+    // BUKA IKLAN SMARTLINK - kayak aplikasi drama
+    window.open(AD_LINK, "_blank");
     setPendingEp(ep); setShowAd(true); setCountdown(15);
     const timer = setInterval(() => { setCountdown((c) => { if (c <= 1) { clearInterval(timer); return 0; } return c - 1; }); }, 1000);
   }
@@ -73,14 +66,17 @@ function WatchContent() {
         ))}
       </div>
       {showAd && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.95)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 99, padding: 16, textAlign: "center" }}>
-          <p style={{ color: "#aaa", fontSize: 12 }}>IKLAN - ADSTERRA</p>
-          <div id="adsterra-native-box" style={{ width: "100%", maxWidth: 400, minHeight: 250, background: "#111", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-            <div id="container-bd13c5d76ea8e5a01a7c9d1b0a1e2f3a"></div>
-          </div>
-          <p style={{ fontSize: 48, margin: "12px 0 0" }}>{countdown}</p>
-          <p>Tunggu {countdown} detik... Tutup tab iklan yang kebuka kalo ada.</p>
-          {countdown === 0 && <button onClick={lanjut} style={{ background: "#e50914", color: "#fff", padding: "12px 24px", borderRadius: 8, border: "none", fontSize: 18 }}>Lanjut →</button>}
+        <div style={{ position: "fixed", inset: 0, background: "#000", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 99, padding: 20, textAlign: "center" }}>
+          <p style={{ fontSize: 60, margin: 0 }}>📺</p>
+          <h2 style={{ margin: "12px 0 6px" }}>Iklan Sedang Diputar</h2>
+          <p style={{ color: "#aaa", margin: "0 0 16px" }}>Iklan dibuka di tab baru.<br/>Tutup / liat sebentar, terus balik ke sini.</p>
+          <p style={{ fontSize: 64, fontWeight: "bold", margin: "8px 0" }}>{countdown}</p>
+          <p>Video berikutnya terbuka dalam {countdown} detik...</p>
+          {countdown === 0 ? (
+            <button onClick={lanjut} style={{ background: "#e50914", color: "#fff", padding: "14px 28px", borderRadius: 10, border: "none", fontSize: 18, marginTop: 12 }}>Lanjut Nonton →</button>
+          ) : (
+            <button onClick={() => window.open(AD_LINK, "_blank")} style={{ background: "#222", color: "#fff", padding: "10px 20px", borderRadius: 8, border: "1px solid #444", marginTop: 12 }}>Lihat Iklan Lagi</button>
+          )}
         </div>
       )}
     </div>
