@@ -15,6 +15,9 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [videos, setVideos] = useState<any[]>([]);
+  const [showAdd, setShowAdd] = useState(false);
+  const [editId, setEditId] = useState<any>(null);
+  const [form, setForm] = useState({ title: "", drama: "Drama 1", episode: "", video_url: "", thumbnail_url: "" });
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -37,12 +40,12 @@ export default function AdminPage() {
   }
 
   async function handleForgot() {
-    if (!email) { setMsg("Isi email dulu di kolom Username"); return; }
+    if (!email) { setMsg("Isi email dulu"); return; }
     setLoading(true);
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } });
     setLoading(false);
     if (error) { setMsg("Gagal kirim OTP: " + error.message); return; }
-    setMsg("Kode OTP 6 digit udah dikirim ke email " + email + ". Cek inbox / spam.");
+    setMsg("Kode OTP udah dikirim ke " + email);
     setMode("otp");
   }
 
@@ -51,10 +54,10 @@ export default function AdminPage() {
     setLoading(true);
     const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: otp.trim(), type: "email" });
     setLoading(false);
-    if (error) { setMsg("OTP salah / kadaluarsa: " + error.message); return; }
+    if (error) { setMsg("OTP salah: " + error.message); return; }
     const { error: err2 } = await supabase.auth.updateUser({ password: newPass });
     if (err2) { setMsg("Gagal ganti password: " + err2.message); return; }
-    setMsg("Password berhasil diganti! Silakan login dengan password baru.");
+    setMsg("Password berhasil diganti! Silakan login.");
     setMode("login"); setPassword(""); setOtp(""); setNewPass("");
   }
 
@@ -63,37 +66,96 @@ export default function AdminPage() {
     setUser(null); setPassword(""); setMsg("");
   }
 
+  function startAdd() {
+    setForm({ title: "", drama: "Drama 1", episode: "", video_url: "", thumbnail_url: "" });
+    setEditId(null); setShowAdd(true);
+  }
+
+  function startEdit(v: any) {
+    setForm({ title: v.title || "", drama: v.drama || "Drama 1", episode: String(v.episode || ""), video_url: v.video_url || v.url || "", thumbnail_url: v.thumbnail_url || v.thumbnail || "" });
+    setEditId(v.id); setShowAdd(true);
+  }
+
+  async function handleSave() {
+    if (!form.title || !form.episode || !form.video_url) { alert("Isi Judul, Episode, dan Link Video!"); return; }
+    setLoading(true);
+    const payload = { title: form.title, drama: form.drama, episode: parseInt(form.episode), video_url: form.video_url, thumbnail_url: form.thumbnail_url };
+    let error = null;
+    if (editId) {
+      const res = await supabase.from("videos").update(payload).eq("id", editId);
+      error = res.error;
+    } else {
+      const res = await supabase.from("videos").insert([payload]);
+      error = res.error;
+    }
+    setLoading(false);
+    if (error) { alert("Gagal simpan: " + error.message); return; }
+    setShowAdd(false); setEditId(null); loadVideos();
+  }
+
+  async function handleDelete(id: any, title: string) {
+    if (!confirm("Yakin mau hapus video: " + title + " ?")) return;
+    const { error } = await supabase.from("videos").delete().eq("id", id);
+    if (error) { alert("Gagal hapus: " + error.message); return; }
+    loadVideos();
+  }
+
   if (user) {
     return (
-      <div style={{ minHeight: "100vh", background: "#0a0a12", color: "#fff", padding: 16 }}>
+      <div style={{ minHeight: "100vh", background: "#0a0a12", color: "#fff", padding: 16, paddingBottom: 40 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div><b>AZKAFAR.TV</b><div style={{ fontSize: 12, color: "#aaa" }}>Login sebagai {user.email}</div></div>
           <button onClick={handleLogout} style={{ background: "#e50914", color: "#fff", border: "none", padding: "8px 14px", borderRadius: 20 }}>Logout</button>
         </div>
+
         <h2 style={{ marginTop: 20 }}>Daftar Video ({videos.length})</h2>
         <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
           <button onClick={() => window.location.href = "/"} style={{ background: "#e50914", color: "#fff", border: "none", padding: "10px 16px", borderRadius: 20, fontWeight: "bold" }}>← Lihat Web Utama</button>
+          <button onClick={startAdd} style={{ background: "#06b6d4", color: "#fff", border: "none", padding: "10px 16px", borderRadius: 20, fontWeight: "bold" }}>+ Tambah Video</button>
         </div>
+
+        {showAdd && (
+          <div style={{ background: "rgba(255,255,255,0.08)", padding: 16, borderRadius: 16, marginBottom: 16 }}>
+            <b>{editId ? "Edit Video" : "Tambah Video Baru"}</b>
+            <label style={{ display: "block", fontSize: 12, color: "#bbb", marginTop: 12 }}>Judul Video</label>
+            <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Di Hina Mantan Di Balas Takdir" style={{ width: "100%", padding: 10, borderRadius: 10, border: "1px solid #333", background: "#111", color: "#fff", marginTop: 4, boxSizing: "border-box" }} />
+            <label style={{ display: "block", fontSize: 12, color: "#bbb", marginTop: 10 }}>Drama</label>
+            <input value={form.drama} onChange={(e) => setForm({ ...form, drama: e.target.value })} placeholder="Drama 1" style={{ width: "100%", padding: 10, borderRadius: 10, border: "1px solid #333", background: "#111", color: "#fff", marginTop: 4, boxSizing: "border-box" }} />
+            <label style={{ display: "block", fontSize: 12, color: "#bbb", marginTop: 10 }}>Episode (angka aja)</label>
+            <input value={form.episode} onChange={(e) => setForm({ ...form, episode: e.target.value })} placeholder="1" inputMode="numeric" style={{ width: "100%", padding: 10, borderRadius: 10, border: "1px solid #333", background: "#111", color: "#fff", marginTop: 4, boxSizing: "border-box" }} />
+            <label style={{ display: "block", fontSize: 12, color: "#bbb", marginTop: 10 }}>Link Video (Supabase Storage / mp4)</label>
+            <input value={form.video_url} onChange={(e) => setForm({ ...form, video_url: e.target.value })} placeholder="https://..." style={{ width: "100%", padding: 10, borderRadius: 10, border: "1px solid #333", background: "#111", color: "#fff", marginTop: 4, boxSizing: "border-box" }} />
+            <label style={{ display: "block", fontSize: 12, color: "#bbb", marginTop: 10 }}>Link Thumbnail (opsional)</label>
+            <input value={form.thumbnail_url} onChange={(e) => setForm({ ...form, thumbnail_url: e.target.value })} placeholder="https://..." style={{ width: "100%", padding: 10, borderRadius: 10, border: "1px solid #333", background: "#111", color: "#fff", marginTop: 4, boxSizing: "border-box" }} />
+            <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
+              <button onClick={handleSave} disabled={loading} style={{ flex: 1, background: "#06b6d4", color: "#fff", border: "none", padding: 12, borderRadius: 12, fontWeight: "bold" }}>{loading ? "Menyimpan..." : "SIMPAN"}</button>
+              <button onClick={() => setShowAdd(false)} style={{ flex: 1, background: "#333", color: "#fff", border: "none", padding: 12, borderRadius: 12 }}>Batal</button>
+            </div>
+          </div>
+        )}
+
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {videos.map((v: any) => (
             <div key={v.id} style={{ background: "rgba(255,255,255,0.07)", padding: 12, borderRadius: 12 }}>
               <b>{v.title}</b><div style={{ fontSize: 13, color: "#bbb" }}>{v.drama} • EP {v.episode}</div>
+              <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                <button onClick={() => startEdit(v)} style={{ flex: 1, background: "#f59e0b", color: "#000", border: "none", padding: "8px 0", borderRadius: 10, fontWeight: "bold" }}>✏️ Edit</button>
+                <button onClick={() => handleDelete(v.id, v.title)} style={{ flex: 1, background: "#e50914", color: "#fff", border: "none", padding: "8px 0", borderRadius: 10, fontWeight: "bold" }}>🗑️ Hapus</button>
+              </div>
             </div>
           ))}
         </div>
-        <p style={{ color: "#888", fontSize: 12, marginTop: 16 }}>Upload video baru tetap lewat Supabase &gt; SQL Editor kayak kemarin.</p>
       </div>
     );
   }
 
   return (
-    <div style={{ minHeight: "100vh", backgroundImage: "url(/admin-bg.jpg)", backgroundSize: "cover", backgroundPosition: "center", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+    <div style={{ minHeight: "100vh", backgroundImage: "url(/bg.jpg)", backgroundSize: "cover", backgroundPosition: "center", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
       <div style={{ width: "100%", maxWidth: 400, background: "rgba(0,0,0,0.72)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 20, padding: 24, color: "#fff", boxShadow: "0 20px 60px rgba(0,0,0,0.6)" }}>
         <div style={{ textAlign: "center", marginBottom: 18 }}>
           <div style={{ fontSize: 28, fontWeight: "bold", letterSpacing: 1 }}>AZKAFAR.TV</div>
           <div style={{ fontSize: 11, letterSpacing: 4, color: "#aaa" }}>TV CHANNEL • ADMIN</div>
         </div>
-
         {mode === "login" && (
           <>
             <label style={{ fontSize: 13, color: "#ccc" }}>Username / Email</label>
@@ -107,7 +169,6 @@ export default function AdminPage() {
             <button onClick={handleLogin} disabled={loading} style={{ width: "100%", padding: 13, borderRadius: 12, border: "none", background: "linear-gradient(90deg,#06b6d4,#d946ef)", color: "#fff", fontWeight: "bold", fontSize: 15, marginTop: 8 }}>{loading ? "Memproses..." : "MASUK"}</button>
           </>
         )}
-
         {mode === "forgot" && (
           <>
             <h3 style={{ margin: "0 0 6px" }}>Lupa Password</h3>
@@ -118,11 +179,10 @@ export default function AdminPage() {
             <button onClick={() => setMode("login")} style={{ background: "none", border: "none", color: "#aaa", fontSize: 13, padding: "12px 0 0", width: "100%" }}>← Kembali ke Login</button>
           </>
         )}
-
         {mode === "otp" && (
           <>
             <h3 style={{ margin: "0 0 6px" }}>Masukkan Kode OTP</h3>
-            <p style={{ fontSize: 13, color: "#bbb", margin: "0 0 12px" }}>Kode dikirim ke {email}. Cek inbox / spam.</p>
+            <p style={{ fontSize: 13, color: "#bbb", margin: "0 0 12px" }}>Kode dikirim ke {email}.</p>
             <label style={{ fontSize: 13, color: "#ccc" }}>Kode OTP (6 digit)</label>
             <input value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="123456" inputMode="numeric" style={{ width: "100%", padding: 12, borderRadius: 12, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.1)", color: "#fff", margin: "6px 0 12px", boxSizing: "border-box", letterSpacing: 4, textAlign: "center", fontSize: 18 }} />
             <label style={{ fontSize: 13, color: "#ccc" }}>Password Baru</label>
@@ -131,9 +191,7 @@ export default function AdminPage() {
             <button onClick={() => setMode("login")} style={{ background: "none", border: "none", color: "#aaa", fontSize: 13, padding: "12px 0 0", width: "100%" }}>← Kembali ke Login</button>
           </>
         )}
-
         {msg && <p style={{ background: "rgba(255,255,255,0.1)", padding: 10, borderRadius: 10, fontSize: 13, marginTop: 14 }}>{msg}</p>}
-        <p style={{ textAlign: "center", fontSize: 11, color: "#777", marginTop: 16 }}>Hanya Admin AZKAFAR.TV yang bisa masuk</p>
       </div>
     </div>
   );
