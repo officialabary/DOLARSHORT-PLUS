@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
@@ -22,21 +22,25 @@ function WatchContent() {
 
   async function loadVideo() {
     if (!id) { setStatus("ID kosong"); return; }
-    if (id.startsWith("http")) {
-      setVideo({ id: id, title: "Video", description: "", video_url: id, thumbnail_url: "", series: "", episode: 0 });
-      setStatus(""); return;
-    }
     const { data, error } = await supabase.from("videos").select("*").order("episode", { ascending: true });
     if (error) { setStatus("Error: " + error.message); return; }
     const mapped = (data || []).map((r: any) => ({ id: String(r.id), title: r.title || "Video", description: r.description || "", video_url: r.video_url || r.file_url || "", thumbnail_url: r.thumbnail_url || "", series: r.series || "", episode: Number(r.episode) || 0 }));
+    // Selalu isi daftar episode, biar tombol EP bisa diklik
+    setEpisodes(mapped);
+    if (id.startsWith("http")) {
+      const byUrl = mapped.find((v) => v.video_url === id);
+      if (byUrl) { setVideo(byUrl); setStatus(""); if (byUrl.series) setEpisodes(mapped.filter((v) => v.series === byUrl.series)); }
+      else { setVideo({ id: id, title: "Video", description: "", video_url: id, thumbnail_url: "", series: "", episode: 0 }); setStatus(""); }
+      return;
+    }
     const found = mapped.find((v) => v.id === String(id) || v.video_url === id);
     if (!found) { setStatus(`Video tidak ditemukan. ID: ${id} | Total: ${mapped.length}`); return; }
     setVideo(found); setStatus("");
-    if (found.series) setEpisodes(mapped.filter((v) => v.series === found.series)); else setEpisodes(mapped);
+    if (found.series) setEpisodes(mapped.filter((v) => v.series === found.series));
   }
 
   function clickEp(ep: Video) {
-    if (ep.id === id) return;
+    if (ep.id === id || ep.video_url === id) return;
     setPendingEp(ep); setShowAd(true); setCountdown(15);
     const timer = setInterval(() => { setCountdown((c) => { if (c <= 1) { clearInterval(timer); return 0; } return c - 1; }); }, 1000);
   }
@@ -54,7 +58,7 @@ function WatchContent() {
       <h3 style={{ marginTop: 20 }}>Episode Lain</h3>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
         {episodes.map((ep) => (
-          <button key={ep.id} onClick={() => clickEp(ep)} style={{ background: ep.id === id ? "#e50914" : "#222", color: "#fff", padding: "10px 14px", borderRadius: 8, border: "none" }}>
+          <button key={ep.id} onClick={() => clickEp(ep)} style={{ background: (ep.id === id || ep.video_url === id) ? "#e50914" : "#222", color: "#fff", padding: "10px 14px", borderRadius: 8, border: "none" }}>
             EP {ep.episode || ep.title}
           </button>
         ))}
