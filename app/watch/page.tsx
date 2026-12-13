@@ -41,7 +41,6 @@ function WatchContent() {
 
   function clickEp(ep: Video) {
     if (ep.id === id || ep.video_url === id) return;
-    // BUKA IKLAN SMARTLINK - kayak aplikasi drama
     window.open(AD_LINK, "_blank");
     setPendingEp(ep); setShowAd(true); setCountdown(15);
     const timer = setInterval(() => { setCountdown((c) => { if (c <= 1) { clearInterval(timer); return 0; } return c - 1; }); }, 1000);
@@ -50,6 +49,7 @@ function WatchContent() {
   function lanjut() { if (!pendingEp) return; setShowAd(false); router.push(`/watch?v=${pendingEp.id}`); }
 
   if (status) return <div style={{ padding: 20, color: "#fff", background: "#000", minHeight: "100vh" }}>{status}</div>;
+  const isActive = (ep: Video) => ep.id === id || ep.video_url === id;
 
   return (
     <div style={{ background: "#000", color: "#fff", minHeight: "100vh", padding: 16 }}>
@@ -58,10 +58,22 @@ function WatchContent() {
       {video && <video src={video.video_url} controls autoPlay playsInline style={{ width: "100%", maxHeight: "70vh", background: "#000" }} />}
       <p>{video?.description}</p>
       <h3 style={{ marginTop: 20 }}>Episode Lain</h3>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-        {episodes.map((ep) => (
-          <button key={ep.id} onClick={() => clickEp(ep)} style={{ background: (ep.id === id || ep.video_url === id) ? "#e50914" : "#222", color: "#fff", padding: "10px 14px", borderRadius: 8, border: "none" }}>
-            EP {ep.episode || ep.title}
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        {episodes.map((ep, idx) => (
+          <button key={ep.id} onClick={() => clickEp(ep)} style={{ display: "flex", gap: 12, alignItems: "center", textAlign: "left", background: isActive(ep) ? "#e50914" : "#1a1a1a", color: "#fff", padding: 10, borderRadius: 12, border: "none", width: "100%" }}>
+            <div style={{ width: 110, height: 150, flexShrink: 0, background: "#333", borderRadius: 8, overflow: "hidden", position: "relative" }}>
+              {ep.thumbnail_url ? (
+                <img src={ep.thumbnail_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              ) : (
+                <video src={ep.video_url} muted playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              )}
+              <span style={{ position: "absolute", bottom: 6, left: 6, background: "rgba(0,0,0,0.8)", padding: "2px 8px", borderRadius: 6, fontSize: 12, fontWeight: "bold" }}>EP {ep.episode || idx + 1}</span>
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: "bold", fontSize: 15, lineHeight: 1.3 }}>{ep.title}</div>
+              <div style={{ color: "#bbb", fontSize: 13, marginTop: 6 }}>Episode {ep.episode || idx + 1} {isActive(ep) ? "• Sedang Diputar" : "• Tap untuk Nonton"}</div>
+            </div>
+            <div style={{ fontSize: 20 }}>▶</div>
           </button>
         ))}
       </div>
