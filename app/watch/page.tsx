@@ -1,79 +1,75 @@
 "use client";
-import { useEffect, useState, Suspense } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 function WatchContent() {
-  const searchParams = useSearchParams();
-  const id = searchParams.get("id");
-  const [video, setVideo] = useState<any>(null);
+  const params = useSearchParams();
+  const title = params.get("t") || "I Married the Ice Prince";
+  const drama = params.get("d") || "I Married the Ice Prince";
+  const episode = params.get("ep") || "EP 1";
+  const videoUrl = params.get("v") || "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4";
   const [copied, setCopied] = useState(false);
-  const [shareUrl, setShareUrl] = useState("");
+  const [url, setUrl] = useState("");
 
-  useEffect(() => {
-    setShareUrl(window.location.href);
-    async function load() {
-      let q = supabase.from("videos").select("*").order("created_at", { ascending: false });
-      if (id) q = q.eq("id", id);
-      const { data } = await q.limit(1).single();
-      if (data) setVideo(data);
-    }
-    load();
-  }, [id]);
+  // Ambil URL halaman ini buat di-share
+  if (typeof window !== "undefined" && !url) {
+    setUrl(window.location.href);
+  }
 
-  if (!video) return <div style={{color:"white",padding:20}}>Loading video...</div>;
-
-  const text = `${video.title || video.nama_drama} - Episode ${video.episode} | Nonton di DolarShort+`;
-  const wa = `https://wa.me/?text=${encodeURIComponent(text + " " + shareUrl)}`;
-  const tg = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`;
-  const fb = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
-  const x = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
+  const shareText = `Nonton ${drama} - ${episode} | ${title} di DOLARSHORT+`;
+  const shareUrl = url || `https://dolarshort-plus.vercel.app/watch`;
 
   const copyLink = async () => {
-    await navigator.clipboard.writeText(shareUrl);
-    setCopied(true);
-    setTimeout(()=>setCopied(false),2000);
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      alert(shareUrl);
+    }
   };
 
   const nativeShare = async () => {
     if (navigator.share) {
-      try { await navigator.share({ title: text, text, url: shareUrl }); } catch {}
-    } else { copyLink(); }
+      try {
+        await navigator.share({ title: shareText, text: shareText, url: shareUrl });
+      } catch {}
+    } else {
+      copyLink();
+    }
   };
 
-  const btn: any = { flex:1, padding:"12px 6px", borderRadius:12, border:"none", fontWeight:"bold", fontSize:13, cursor:"pointer", color:"white" };
-
   return (
-    <div style={{background:"#0a0a0a",minHeight:"100vh",color:"white",padding:16,maxWidth:600,margin:"0 auto"}}>
-      <a href="/" style={{color:"#aaa",textDecoration:"none"}}>← Kembali</a>
-      <video src={video.video_url} controls autoPlay playsInline style={{width:"100%",borderRadius:16,marginTop:12,background:"black",aspectRatio:"9/16",objectFit:"cover"}} />
-      <h2 style={{margin:"12px 0 4px"}}>{video.title}</h2>
-      <p style={{color:"#aaa",margin:0}}>{video.nama_drama} • Episode {video.episode}</p>
-      <p style={{color:"#ccc"}}>{video.caption}</p>
+    <div style={{ background: "#000", minHeight: "100vh", color: "#fff", padding: "16px", maxWidth: "480px", margin: "0 auto" }}>
+      <a href="/" style={{ color: "#aaa", textDecoration: "none" }}>← Kembali</a>
+      <video src={videoUrl} controls autoPlay playsInline style={{ width: "100%", borderRadius: "12px", marginTop: "12px", background: "#111", aspectRatio: "9/16" }} />
+      <h1 style={{ fontSize: "20px", margin: "12px 0 4px" }}>{title}</h1>
+      <p style={{ color: "#aaa", margin: 0 }}>{drama} • {episode}</p>
 
-      <div style={{background:"#1a1a1a",padding:14,borderRadius:16,marginTop:16}}>
-        <p style={{margin:"0 0 12px",fontWeight:"bold"}}>🔗 Bagikan Video Ini</p>
-        <div style={{display:"flex",gap:8,marginBottom:8}}>
-          <button onClick={()=>window.open(wa,"_blank")} style={{...btn,background:"#25D366"}}>WhatsApp</button>
-          <button onClick={()=>window.open(tg,"_blank")} style={{...btn,background:"#229ED9"}}>Telegram</button>
-          <button onClick={()=>window.open(fb,"_blank")} style={{...btn,background:"#1877F2"}}>Facebook</button>
-          <button onClick={()=>window.open(x,"_blank")} style={{...btn,background:"black",border:"1px solid #333"}}>X / Twitter</button>
-        </div>
-        <div style={{display:"flex",gap:8}}>
-          <button onClick={copyLink} style={{...btn,background:"#333"}}>{copied ? "✅ Tersalin!" : "📋 Salin Link"}</button>
-          <button onClick={nativeShare} style={{...btn,background:"#f97316"}}>📤 Share Lainnya</button>
-        </div>
-        <p style={{fontSize:12,color:"#888",margin:"10px 0 0",wordBreak:"break-all"}}>{shareUrl}</p>
+      <h3 style={{ marginTop: "20px" }}>Bagikan Video Ini</h3>
+      <button onClick={nativeShare} style={{ width: "100%", padding: "14px", background: "#f97316", color: "#fff", border: "none", borderRadius: "10px", fontWeight: "bold", fontSize: "16px" }}>
+        ↗ Bagikan ke Semua Aplikasi
+      </button>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginTop: "10px" }}>
+        <a href={`https://wa.me/?text=${encodeURIComponent(shareText + " " + shareUrl)}`} target="_blank" style={{ background: "#25D366", color: "#fff", textAlign: "center", padding: "12px", borderRadius: "10px", textDecoration: "none", fontWeight: "bold" }}>WhatsApp</a>
+        <a href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`} target="_blank" style={{ background: "#229ED9", color: "#fff", textAlign: "center", padding: "12px", borderRadius: "10px", textDecoration: "none", fontWeight: "bold" }}>Telegram</a>
+        <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" style={{ background: "#1877F2", color: "#fff", textAlign: "center", padding: "12px", borderRadius: "10px", textDecoration: "none", fontWeight: "bold" }}>Facebook</a>
+        <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`} target="_blank" style={{ background: "#000", color: "#fff", textAlign: "center", padding: "12px", borderRadius: "10px", textDecoration: "none", fontWeight: "bold", border: "1px solid #333" }}>X / Twitter</a>
       </div>
+
+      <button onClick={copyLink} style={{ width: "100%", padding: "12px", marginTop: "10px", background: "#222", color: "#fff", border: "1px solid #444", borderRadius: "10px" }}>
+        {copied ? "✅ Link Tersalin!" : "🔗 Salin Link"}
+      </button>
+      <p style={{ color: "#888", fontSize: "12px", textAlign: "center", marginTop: "10px" }}>Bagikan ke TikTok / IG: pencet Bagikan ke Semua Aplikasi, pilih TikTok / Instagram</p>
     </div>
   );
 }
 
 export default function WatchPage() {
-  return <Suspense fallback={<div style={{color:"white",padding:20}}>Loading...</div>}><WatchContent /></Suspense>;
-      }
+  return (
+    <Suspense fallback={<div style={{ color: "#fff", padding: "20px" }}>Loading...</div>}>
+      <WatchContent />
+    </Suspense>
+  );
+          }
