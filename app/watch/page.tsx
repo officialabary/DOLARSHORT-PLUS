@@ -1,75 +1,108 @@
-"use client";
-import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
+"use client"
+import { useEffect, useState, Suspense } from "react"
+import { useSearchParams } from "next/navigation"
+import { supabase } from "@/lib/supabase"
 
 function WatchContent() {
-  const params = useSearchParams();
-  const title = params.get("t") || "I Married the Ice Prince";
-  const drama = params.get("d") || "I Married the Ice Prince";
-  const episode = params.get("ep") || "EP 1";
-  const videoUrl = params.get("v") || "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4";
-  const [copied, setCopied] = useState(false);
-  const [url, setUrl] = useState("");
+  const search = useSearchParams()
+  const id = search.get("v")
+  const [video, setVideo] = useState<any>(null)
+  const [list, setList] = useState<any[]>([])
+  const [unlocked, setUnlocked] = useState<string[]>([])
+  const [showAd, setShowAd] = useState(false)
+  const [count, setCount] = useState(15)
+  const [targetEp, setTargetEp] = useState<any>(null)
 
-  // Ambil URL halaman ini buat di-share
-  if (typeof window !== "undefined" && !url) {
-    setUrl(window.location.href);
+  useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem("unlocked_eps") || "[]")
+    setUnlocked(saved)
+    if (id) loadVideo(id)
+  }, [id])
+
+  async function loadVideo(vid: string) {
+    const { data } = await supabase.from("videos").select("*").eq("id", vid).single()
+    if (!data) return
+    setVideo(data)
+    const { data: all } = await supabase.from("videos").select("*").eq("drama", data.drama).order("episode", { ascending: true })
+    setList(all || [])
   }
 
-  const shareText = `Nonton ${drama} - ${episode} | ${title} di DOLARSHORT+`;
-  const shareUrl = url || `https://dolarshort-plus.vercel.app/watch`;
+  function getEpNum(ep: string) {
+    const m = ep?.match(/\d+/)
+    return m ? parseInt(m[0]) : 1
+  }
 
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      alert(shareUrl);
-    }
-  };
+  function isLocked(v: any) {
+    if (getEpNum(v.episode) === 1) return false
+    return !unlocked.includes(v.id)
+  }
 
-  const nativeShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: shareText, text: shareText, url: shareUrl });
-      } catch {}
+  function clickEp(v: any) {
+    if (!isLocked(v)) {
+      window.location.href = `/watch?v=${v.id}`
     } else {
-      copyLink();
+      setTargetEp(v)
+      setShowAd(true)
+      setCount(15)
     }
-  };
+  }
+
+  useEffect(() => {
+    if (!showAd) return
+    if (count <= 0) return
+    const t = setTimeout(() => setCount(count - 1), 1000)
+    return () => clearTimeout(t)
+  }, [showAd, count])
+
+  function finishAd() {
+    const newUnlocked = [...unlocked, targetEp.id]
+    setUnlocked(newUnlocked)
+    localStorage.setItem("unlocked_eps", JSON.stringify(newUnlocked))
+    setShowAd(false)
+    window.location.href = `/watch?v=${targetEp.id}`
+  }
+
+  if (!video) return <div style={{color:"white",padding:20}}>Loading...</div>
 
   return (
-    <div style={{ background: "#000", minHeight: "100vh", color: "#fff", padding: "16px", maxWidth: "480px", margin: "0 auto" }}>
-      <a href="/" style={{ color: "#aaa", textDecoration: "none" }}>← Kembali</a>
-      <video src={videoUrl} controls autoPlay playsInline style={{ width: "100%", borderRadius: "12px", marginTop: "12px", background: "#111", aspectRatio: "9/16" }} />
-      <h1 style={{ fontSize: "20px", margin: "12px 0 4px" }}>{title}</h1>
-      <p style={{ color: "#aaa", margin: 0 }}>{drama} • {episode}</p>
-
-      <h3 style={{ marginTop: "20px" }}>Bagikan Video Ini</h3>
-      <button onClick={nativeShare} style={{ width: "100%", padding: "14px", background: "#f97316", color: "#fff", border: "none", borderRadius: "10px", fontWeight: "bold", fontSize: "16px" }}>
-        ↗ Bagikan ke Semua Aplikasi
-      </button>
-
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginTop: "10px" }}>
-        <a href={`https://wa.me/?text=${encodeURIComponent(shareText + " " + shareUrl)}`} target="_blank" style={{ background: "#25D366", color: "#fff", textAlign: "center", padding: "12px", borderRadius: "10px", textDecoration: "none", fontWeight: "bold" }}>WhatsApp</a>
-        <a href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`} target="_blank" style={{ background: "#229ED9", color: "#fff", textAlign: "center", padding: "12px", borderRadius: "10px", textDecoration: "none", fontWeight: "bold" }}>Telegram</a>
-        <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" style={{ background: "#1877F2", color: "#fff", textAlign: "center", padding: "12px", borderRadius: "10px", textDecoration: "none", fontWeight: "bold" }}>Facebook</a>
-        <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`} target="_blank" style={{ background: "#000", color: "#fff", textAlign: "center", padding: "12px", borderRadius: "10px", textDecoration: "none", fontWeight: "bold", border: "1px solid #333" }}>X / Twitter</a>
-      </div>
-
-      <button onClick={copyLink} style={{ width: "100%", padding: "12px", marginTop: "10px", background: "#222", color: "#fff", border: "1px solid #444", borderRadius: "10px" }}>
-        {copied ? "✅ Link Tersalin!" : "🔗 Salin Link"}
-      </button>
-      <p style={{ color: "#888", fontSize: "12px", textAlign: "center", marginTop: "10px" }}>Bagikan ke TikTok / IG: pencet Bagikan ke Semua Aplikasi, pilih TikTok / Instagram</p>
+    <div style={{background:"#000",minHeight:"100vh",color:"white",padding:12}}>
+      <a href="/" style={{color:"white"}}>← Kembali</a>
+      <h2 style={{marginTop:10}}>{video.drama} - {video.episode}</h2>
+      <video src={video.video_url} controls autoPlay style={{width:"100%",borderRadius:12,marginTop:10}} />
+      <h3 style={{marginTop:10}}>{video.title}</h3>
+      <p style={{color:"#aaa"}}>{video.description}</p>
+      <h3 style={{marginTop:20}}>📺 Semua Episode ({list.length}) - EP 1 Gratis, Lainnya Kunci Iklan</h3>
+      {list.map((v:any) => {
+        const locked = isLocked(v)
+        return (
+          <div key={v.id} onClick={() => clickEp(v)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",background: v.id===video.id ? "#333" : "#111",padding:12,borderRadius:10,marginTop:8,cursor:"pointer"}}>
+            <span>{locked ? "🔒 " : "▶️ "}{v.episode} - {v.title?.slice(0,40)}</span>
+            <span>{locked ? "Nonton Iklan" : "Nonton"}</span>
+          </div>
+        )
+      })}
+      {showAd && (
+        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.95)",zIndex:999,padding:20,overflowY:"auto"}}>
+          <h2 style={{textAlign:"center"}}>🔒 Episode Terkunci</h2>
+          <p style={{textAlign:"center",color:"#aaa"}}>Nonton iklan sampai habis untuk membuka {targetEp?.episode}</p>
+          <div style={{background:"#111",padding:15,borderRadius:12,textAlign:"center",marginTop:15}}>
+            <p style={{fontSize:12,color:"#888"}}>IKLAN - ADSTERRA</p>
+            <div id="container-52017442746d775cdc9dd0c2f1293824"></div>
+            <p style={{marginTop:10}}>⏳ Tunggu {count} detik...</p>
+            <div style={{background:"#222",height:8,borderRadius:99,overflow:"hidden",marginTop:10}}>
+              <div style={{width:`${((15-count)/15)*100}%`,background:"#e50914",height:"100%",transition:"width 1s"}}></div>
+            </div>
+          </div>
+          <button onClick={finishAd} disabled={count>0} style={{width:"100%",padding:16,marginTop:20,borderRadius:12,background: count>0 ? "#444" : "#e50914",color:"white",fontWeight:"bold",fontSize:16,border:"none"}}>
+            {count>0 ? `Tunggu ${count} detik...` : `✅ Iklan Selesai, Buka ${targetEp?.episode}`}
+          </button>
+          <button onClick={()=>setShowAd(false)} style={{width:"100%",padding:12,marginTop:10,background:"transparent",color:"#aaa",border:"none"}}>Batal</button>
+        </div>
+      )}
     </div>
-  );
+  )
 }
 
 export default function WatchPage() {
-  return (
-    <Suspense fallback={<div style={{ color: "#fff", padding: "20px" }}>Loading...</div>}>
-      <WatchContent />
-    </Suspense>
-  );
-          }
+  return <Suspense><WatchContent /></Suspense>
+                              }
