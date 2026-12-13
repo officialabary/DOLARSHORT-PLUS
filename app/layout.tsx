@@ -13,11 +13,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         {children}
         {/* ADSTERRA SOCIAL BAR */}
-        <Script data-cfasync="false" src="https://bancadeltempoidea.org/14/af867d4e9d65097a19214613e489f38f" strategy="afterInteractive" />
+        <Script data-cfasync="false" src="https://bancadeltempoidea.org/14/a867d4e96d5097a19214613e489f38f" strategy="afterInteractive" />
         {/* ADSTERRA NATIVE BANNER */}
-        <Script async fetchPriority="high" data-cfasync="false" src="https://bancadeltempoidea.org/21/52017442746d775cdc9dd0c2f1293824" strategy="afterInteractive" />
+        <Script async data-cfasync="false" src="https://bancadeltempoidea.org/21/520174442744d775dcde" strategy="afterInteractive" />
         {/* ADSTERRA POPUNDER - ANTAR EPISODE */}
-        <Script data-cfasync="false" src="https://aarems.org/1/2747924a625b88d58c1aa0e3cf880c72" strategy="afterInteractive" />
+        <Script data-cfasync="false" src="https://aarerns.org/1/274792a625b8d58c1aa0e3cf88cc/2" strategy="afterInteractive" />
       </body>
     </html>
   );
