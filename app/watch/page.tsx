@@ -20,13 +20,15 @@ function WatchContent() {
   const [countdown, setCountdown] = useState(15);
   const [pendingEp, setPendingEp] = useState<Video | null>(null);
   const timerRef = useRef<any>(null);
+  const alreadyTriggeredRef = useRef(false);
 
-  useEffect(() => { loadVideo(); window.scrollTo(0, 0); }, [vParam]);
+  useEffect(() => { alreadyTriggeredRef.current = false; loadVideo(); window.scrollTo(0, 0); }, [vParam]);
 
   useEffect(() => {
     if (showAd && countdown === 0 && pendingEp) {
       const t = setTimeout(() => {
         setShowAd(false);
+        alreadyTriggeredRef.current = false;
         router.push(`/watch?v=${encodeURIComponent(pendingEp.video_url)}&t=${encodeURIComponent(pendingEp.title)}&drama=${encodeURIComponent(pendingEp.drama || "")}`);
         window.scrollTo(0, 0);
       }, 500);
@@ -42,13 +44,14 @@ function WatchContent() {
     const found = mapped.find((x) => x.video_url === vParam || x.id === vParam);
     if (!found) { setStatus("Video tidak ditemukan"); return; }
     setVideo(found); setStatus("");
-    // INI KUNCINYA: filter pake drama, bukan series
     const dramaName = found.drama || dramaParam;
     if (dramaName) setEpisodes(mapped.filter((x) => x.drama === dramaName));
     else setEpisodes(mapped);
   }
 
   function startAd(nextEp: Video) {
+    if (alreadyTriggeredRef.current) return;
+    alreadyTriggeredRef.current = true;
     window.open(AD_LINK, "_blank");
     setPendingEp(nextEp); setShowAd(true); setCountdown(15);
     if (timerRef.current) clearInterval(timerRef.current);
@@ -62,15 +65,26 @@ function WatchContent() {
 
   function clickEp(ep: Video) {
     if (ep.video_url === vParam) return;
+    alreadyTriggeredRef.current = false;
     startAd(ep);
   }
 
-  function handleEnded() {
+  function goNextAuto() {
     if (!video) return;
     const idx = episodes.findIndex((ep) => ep.video_url === video.video_url);
     const nextEp = episodes[idx + 1];
-    if (!nextEp) { alert("Ini episode terakhir, gak ada episode berikutnya"); return; }
+    if (!nextEp) { alert("Ini episode terakhir. Total episode: " + episodes.length); return; }
     startAd(nextEp);
+  }
+
+  // PENGAMAN 1: kalo video udah mau abis, langsung trigger
+  function handleTimeUpdate(e: any) {
+    const v = e.target;
+    if (!v.duration || !isFinite(v.duration)) return;
+    if (alreadyTriggeredRef.current) return;
+    if (v.currentTime >= v.duration - 1) {
+      goNextAuto();
+    }
   }
 
   if (status) return <div style={{ padding: 20, color: "#fff", background: "transparent", minHeight: "100vh" }}>{status}</div>;
@@ -80,10 +94,14 @@ function WatchContent() {
     <div style={{ background: "transparent", color: "#fff", minHeight: "100vh", padding: 16 }}>
       <button onClick={() => router.push("/")} style={{ marginBottom: 12 }}>← Kembali</button>
       <h1>{video?.title}</h1>
-      {video && <video key={video.video_url} src={video.video_url} controls autoPlay playsInline onEnded={handleEnded} style={{ width: "100%", maxHeight: "70vh", background: "#000", borderRadius: 12 }} />}
+      {video && <video key={video.video_url} src={video.video_url} controls autoPlay playsInline onEnded={goNextAuto} onTimeUpdate={handleTimeUpdate} style={{ width: "100%", maxHeight: "70vh", background: "#000", borderRadius: 12 }} />}
       <p>{video?.description}</p>
-      <p style={{ color: "#888", fontSize: 13 }}>Drama: {video?.drama} | Episode: {video?.episode} | Total Episode di drama ini: {episodes.length}</p>
-      <h3 style={{ marginTop: 20 }}>Episode Lain</h3>
+      <p style={{ color: "#888", fontSize: 13 }}>Drama: {video?.drama} | Episode: {video?.episode} | Total: {episodes.length}</p>
+
+      {/* TOMBOL TES - HAPUS AJA KALO UDAH JALAN */}
+      <button onClick={goNextAuto} style={{ background: "#f97316", color: "#fff", padding: "10px 16px", borderRadius: 10, border: "none", fontWeight: "bold", width: "100%", marginBottom: 12 }}>🧪 TES: Video Abis - Munculin Iklan + Auto Next</button>
+
+      <h3 style={{ marginTop: 8 }}>Episode Lain</h3>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {episodes.map((ep, idx) => (
           <button key={ep.id} onClick={() => clickEp(ep)} style={{ display: "flex", gap: 12, alignItems: "center", textAlign: "left", background: isActive(ep) ? "#e50914" : "rgba(255,255,255,0.08)", color: "#fff", padding: 10, borderRadius: 12, border: "1px solid rgba(255,255,255,0.1)", width: "100%" }}>
@@ -106,6 +124,7 @@ function WatchContent() {
           <p style={{ color: "#aaa", margin: "0 0 16px" }}>Iklan dibuka di tab baru.<br/>Tutup / liat sebentar, terus balik ke sini.</p>
           <p style={{ fontSize: 64, fontWeight: "bold", margin: "8px 0" }}>{countdown}</p>
           <p>Video berikutnya terbuka otomatis dalam {countdown} detik...</p>
+          <p style={{ color: "#888", fontSize: 13 }}>Gak usah pencet apa-apa</p>
         </div>
       )}
     </div>
