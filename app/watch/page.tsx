@@ -20,7 +20,19 @@ function WatchContent() {
   const [pendingEp, setPendingEp] = useState<Video | null>(null);
   const timerRef = useRef<any>(null);
 
-  useEffect(() => { loadVideo(); }, [id]);
+  useEffect(() => { loadVideo(); window.scrollTo(0, 0); }, [id]);
+
+  // INI YANG BARU: KALO COUNTDOWN 0, LANGSUNG PINDAH OTOMATIS
+  useEffect(() => {
+    if (showAd && countdown === 0 && pendingEp) {
+      const t = setTimeout(() => {
+        setShowAd(false);
+        router.push(`/watch?v=${pendingEp.id}`);
+        window.scrollTo(0, 0);
+      }, 500);
+      return () => clearTimeout(t);
+    }
+  }, [countdown, showAd, pendingEp]);
 
   async function loadVideo() {
     if (!id) { setStatus("ID kosong"); return; }
@@ -57,7 +69,6 @@ function WatchContent() {
     startAd(ep);
   }
 
-  // INI YANG BARU: VIDEO ABIS -> OTOMATIS IKLAN -> EPISODE BERIKUTNYA
   function handleEnded() {
     if (!video) return;
     const idx = episodes.findIndex((ep) => ep.id === video.id || ep.video_url === video.video_url);
@@ -65,8 +76,6 @@ function WatchContent() {
     if (!nextEp) return;
     startAd(nextEp);
   }
-
-  function lanjut() { if (!pendingEp) return; setShowAd(false); router.push(`/watch?v=${pendingEp.id}`); }
 
   if (status) return <div style={{ padding: 20, color: "#fff", background: "transparent", minHeight: "100vh" }}>{status}</div>;
   const isActive = (ep: Video) => ep.id === id || ep.video_url === id;
@@ -103,12 +112,8 @@ function WatchContent() {
           <h2 style={{ margin: "12px 0 6px" }}>Iklan Sedang Diputar</h2>
           <p style={{ color: "#aaa", margin: "0 0 16px" }}>Iklan dibuka di tab baru.<br/>Tutup / liat sebentar, terus balik ke sini.</p>
           <p style={{ fontSize: 64, fontWeight: "bold", margin: "8px 0" }}>{countdown}</p>
-          <p>Video berikutnya terbuka dalam {countdown} detik...</p>
-          {countdown === 0 ? (
-            <button onClick={lanjut} style={{ background: "#e50914", color: "#fff", padding: "14px 28px", borderRadius: 10, border: "none", fontSize: 18, marginTop: 12 }}>Lanjut Nonton →</button>
-          ) : (
-            <button onClick={() => window.open(AD_LINK, "_blank")} style={{ background: "#222", color: "#fff", padding: "10px 20px", borderRadius: 8, border: "1px solid #444", marginTop: 12 }}>Lihat Iklan Lagi</button>
-          )}
+          <p>Video berikutnya terbuka otomatis dalam {countdown} detik...</p>
+          <p style={{ color: "#888", fontSize: 13, marginTop: 10 }}>Gak usah pencet apa-apa, nanti pindah sendiri</p>
         </div>
       )}
     </div>
