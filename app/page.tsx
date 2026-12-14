@@ -23,7 +23,6 @@ export default function Home() {
     <main style={{ background: "transparent", color: "#fff", minHeight: "100vh", fontFamily: "sans-serif", paddingBottom: 40 }}>
       <header style={{ display: "flex", justifyContent: "space-between", padding: "16px 20px", alignItems: "center" }}>
         <b style={{ fontSize: 22 }}>DOLAR<span style={{ color: "#f97316" }}>SHORT</span></b>
-        <a href="/admin/upload" style={{ background: "#f97316", color: "#fff", padding: "8px 14px", borderRadius: 20, textDecoration: "none", fontSize: 14, fontWeight: "bold" }}>Upload</a>
       </header>
 
       {featured ? (
@@ -40,7 +39,7 @@ export default function Home() {
         </a>
       ) : (
         <div style={{ margin: "0 16px", padding: 30, background: "rgba(255,255,255,0.08)", borderRadius: 16, textAlign: "center", color: "#fff" }}>
-          {loading ? "Memuat video..." : "Belum ada video. Upload dulu di /admin/upload"}
+          {loading ? "Memuat video..." : "Belum ada video."}
         </div>
       )}
 
