@@ -23,22 +23,19 @@ const VIDEOS: Record<number, string> = {
 export default function Page() {
   const [current, setCurrent] = useState(1);
   const [range, setRange] = useState<[number, number]>([1, 14]);
-  const playerRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  // ICON VIDEO - LIKE / FOLLOW / SAVE / SHARE
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(12500);
   const [followed, setFollowed] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
   const [showShare, setShowShare] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [showDetail, setShowDetail] = useState(false);
+  const playerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const s = document.createElement("script");
-    s.src = AD_URL;
-    s.async = true;
-    document.head.appendChild(s);
+    s.src = AD_URL; s.async = true; document.head.appendChild(s);
     return () => { document.head.removeChild(s); };
   }, []);
 
@@ -54,95 +51,83 @@ export default function Page() {
     }, 150);
   };
 
-  const toggleLike = () => {
-    setLiked(!liked);
-    setLikeCount(liked ? likeCount - 1 : likeCount + 1);
-  };
+  const toggleLike = () => { setLiked(!liked); setLikeCount(liked ? likeCount-1 : likeCount+1); };
+  const toggleFollow = () => setFollowed(!followed);
+  const toggleSave = () => setSaved(!saved);
+  const toggleDownload = () => { setDownloaded(!downloaded); if(!downloaded) window.open(AD_URL, "_blank"); };
 
-  const shareLink = typeof window !== "undefined" ? window.location.href : "";
-  const shareText = `Nonton DI HINA MANTAN DI BALAS TAKDIR - Ep ${current} GRATIS di AZKAFAR.TV!`;
-
-  const copyLink = async () => {
-    try { await navigator.clipboard.writeText(shareLink); } catch {}
-    setCopied(true);
-    setTimeout(()=>setCopied(false), 2000);
-  };
+  const shareText = `Nonton DI HINA MANTAN DI BALAS TAKDIR Ep ${current} GRATIS di AZKAFAR.TV`;
+  const shareUrl = typeof window !== "undefined" ? window.location.href : "https://azkafar.tv/dihina-mantan";
 
   return (
     <div style={{minHeight:'100vh',backgroundColor:'#070412',color:'#fff',backgroundImage:"url('/bg.jpg')",backgroundSize:'cover',backgroundPosition:'center top',paddingBottom:90}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'18px 16px'}}>
-        <div style={{fontWeight:900,fontSize:19,color:'#38bdf8'}}>▶ AZKAFAR<span style={{color:'#ec4899'}}>.TV</span></div>
+        <a href="/" style={{fontWeight:900,fontSize:19,color:'#38bdf8',textDecoration:'none'}}>▶ AZKAFAR<span style={{color:'#ec4899'}}>.TV</span></a>
         <div style={{fontSize:20}}>🔍 🔔 👤</div>
       </div>
 
-      <div style={{margin:'0 14px',background:'rgba(15,10,35,.92)',border:'1px solid rgba(255,255,255,.12)',borderRadius:22,padding:18}}>
-        <span style={{display:'inline-block',background:'linear-gradient(90deg,#7c3aed,#ec4899)',padding:'7px 13px',borderRadius:999,fontSize:12,fontWeight:800}}>✓ SERBA GRATIS</span>
-        <h1 style={{fontSize:32,lineHeight:1.15,margin:'14px 0'}}>Gratis semua episode,<br/>tanpa bayar</h1>
+      <div style={{margin:'0 14px',background:'rgba(15,10,35,.92)',border:'1px solid rgba(255,255,255,.12)',borderRadius:22,padding:14}}>
+        <span style={{display:'inline-block',background:'linear-gradient(90deg,#7c3aed,#ec4899)',padding:'6px 11px',borderRadius:999,fontSize:11,fontWeight:800}}>✓ SERBA GRATIS</span>
+        <h1 style={{fontSize:22,lineHeight:1.2,margin:'10px 0 4px'}}>DI HINA MANTAN DI BALAS TAKDIR</h1>
+        <p style={{fontSize:11,color:'#c4b5fd',margin:'0 0 12px'}}>Romance • Drama • 102 episode • 2024</p>
 
-        {/* ATAS: CUMA THUMBNAIL FOTO AJA, GAK JADI VIDEO LAGI */}
-        <div style={{display:'flex',gap:12,background:'rgba(0,0,0,.35)',borderRadius:16,padding:12,alignItems:'center'}}>
-          <div style={{flex:1,minWidth:0}}>
-            <h2 style={{fontSize:19,lineHeight:1.3,margin:0}}>DI HINA MANTAN DI BALAS TAKDIR</h2>
-            <p style={{fontSize:11,color:'#c4b5fd',marginTop:6}}>Romance • Drama • 102 episode • 2024 • 24m</p>
-            <p style={{fontSize:11,color:'#4ade80',marginTop:6}}>▶ Pencet foto di kanan buat nonton</p>
-          </div>
-          <div onClick={()=>playEp(current)} style={{position:'relative',width:92,height:108,flexShrink:0,cursor:'pointer'}}>
-            <img src="/thumb.jpg" style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:12}} />
-            <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:30,background:'rgba(0,0,0,.25)',borderRadius:12}}>▶</div>
-          </div>
-        </div>
+        {/* VIDEO 9:16 ALA TIKTOK + ICON KANAN */}
+        <div ref={playerRef} style={{position:'relative',background:'#000',borderRadius:16,overflow:'hidden'}}>
+          <video key={current} ref={videoRef} controls playsInline preload="metadata" poster="/thumb.jpg" style={{width:'100%',display:'block',aspectRatio:'9/16',maxHeight:560,background:'#000',objectFit:'cover'}} src={VIDEOS[current]} />
 
-        {/* VIDEO + ICON SAMPING KAYA TIKTOK */}
-        <div ref={playerRef} style={{marginTop:16,background:'#000',borderRadius:12,overflow:'hidden',position:'relative'}}>
-          <video key={current} ref={videoRef} controls playsInline preload="metadata" poster="/thumb.jpg" style={{width:'100%',display:'block',aspectRatio:'9/16',maxHeight:520,background:'#000'}} src={VIDEOS[current]} />
-
-          {/* ICON KANAN - NEMPEL DI VIDEO */}
-          <div style={{position:'absolute',right:10,top:'50%',transform:'translateY(-50%)',display:'flex',flexDirection:'column',alignItems:'center',gap:14,zIndex:10}}>
-            {/* AVATAR LOGO + FOLLOW + */}
+          {/* ICON KANAN VIDEO - KAYAK TIKTOK */}
+          <div style={{position:'absolute',right:10,top:'50%',transform:'translateY(-50%)',display:'flex',flexDirection:'column',gap:14,alignItems:'center',zIndex:10}}>
+            {/* LOGO + FOLLOW */}
             <div style={{position:'relative',textAlign:'center'}}>
               <img src="/logo.jpg" style={{width:46,height:46,borderRadius:999,border:'2px solid #fff',objectFit:'cover',background:'#000',display:'block'}} />
-              <div onClick={()=>setFollowed(!followed)} style={{position:'absolute',bottom:-8,left:'50%',transform:'translateX(-50%)',width:20,height:20,borderRadius:999,background: followed ? '#22c55e' : '#ec4899',color:'#fff',fontSize:14,lineHeight:'20px',textAlign:'center',cursor:'pointer',border:'2px solid #fff'}}>{followed ? '✓' : '+'}</div>
-              <div style={{fontSize:9,marginTop:10,color:'#fff',textShadow:'0 1px 3px #000'}}>{followed ? 'Diikuti' : 'Follow'}</div>
+              <button onClick={toggleFollow} style={{position:'absolute',bottom:-8,left:'50%',transform:'translateX(-50%)',width:20,height:20,borderRadius:999,border:'2px solid #fff',background: followed ? '#22c55e' : '#ec4899',color:'#fff',fontSize:13,fontWeight:900,lineHeight:1,cursor:'pointer',padding:0}}>{followed ? '✓' : '+'}</button>
             </div>
 
             {/* LOVE MERAH */}
-            <div onClick={toggleLike} style={{textAlign:'center',cursor:'pointer'}}>
-              <div style={{width:46,height:46,borderRadius:999,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:26,border: liked ? '2px solid #ef4444' : '1px solid rgba(255,255,255,.3)'}}>{liked ? '❤️' : '🤍'}</div>
-              <div style={{fontSize:11,fontWeight:700,marginTop:4,textShadow:'0 1px 3px #000'}}>{likeCount >= 1000 ? (likeCount/1000).toFixed(1)+'K' : likeCount}</div>
+            <div style={{textAlign:'center'}}>
+              <button onClick={toggleLike} style={{width:46,height:46,borderRadius:999,border:'none',background:'rgba(0,0,0,.55)',fontSize:24,cursor:'pointer'}}>{liked ? '❤️' : '🤍'}</button>
+              <div style={{fontSize:11,fontWeight:800,marginTop:2}}>{(likeCount/1000).toFixed(1)}K</div>
             </div>
 
-            {/* SAVE */}
-            <div onClick={()=>setSaved(!saved)} style={{textAlign:'center',cursor:'pointer'}}>
-              <div style={{width:46,height:46,borderRadius:999,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,border: saved ? '2px solid #f59e0b' : '1px solid rgba(255,255,255,.3)'}}>{saved ? '🔖' : '📑'}</div>
-              <div style={{fontSize:11,fontWeight:700,marginTop:4,textShadow:'0 1px 3px #000'}}>{saved ? 'Tersimpan' : 'Simpan'}</div>
+            {/* SIMPAN */}
+            <div style={{textAlign:'center'}}>
+              <button onClick={toggleSave} style={{width:46,height:46,borderRadius:999,border:'none',background:'rgba(0,0,0,.55)',fontSize:20,cursor:'pointer'}}>{saved ? '📋' : '📄'}</button>
+              <div style={{fontSize:11,fontWeight:700}}>{saved ? 'Tersimpan' : 'Simpan'}</div>
             </div>
 
-            {/* SHARE */}
-            <div onClick={()=>setShowShare(true)} style={{textAlign:'center',cursor:'pointer'}}>
-              <div style={{width:46,height:46,borderRadius:999,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,border:'1px solid rgba(255,255,255,.3)'}}>↗️</div>
-              <div style={{fontSize:11,fontWeight:700,marginTop:4,textShadow:'0 1px 3px #000'}}>Bagikan</div>
+            {/* BAGIKAN */}
+            <div style={{textAlign:'center'}}>
+              <button onClick={()=>setShowShare(true)} style={{width:46,height:46,borderRadius:999,border:'none',background:'rgba(0,0,0,.55)',fontSize:20,cursor:'pointer'}}>↗️</button>
+              <div style={{fontSize:11,fontWeight:700}}>Bagikan</div>
             </div>
 
-            {/* DOWNLOAD */}
-            <a href={VIDEOS[current]} download target="_blank" style={{textAlign:'center',textDecoration:'none',color:'#fff'}}>
-              <div style={{width:46,height:46,borderRadius:999,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,border:'1px solid rgba(255,255,255,.3)'}}>⬇️</div>
-              <div style={{fontSize:11,fontWeight:700,marginTop:4,textShadow:'0 1px 3px #000'}}>Unduh</div>
-            </a>
+            {/* UNDUH */}
+            <div style={{textAlign:'center'}}>
+              <button onClick={toggleDownload} style={{width:46,height:46,borderRadius:999,border:'none',background:'rgba(0,0,0,.55)',fontSize:20,cursor:'pointer'}}>{downloaded ? '✅' : '⬇️'}</button>
+              <div style={{fontSize:11,fontWeight:700}}>{downloaded ? 'Terunduh' : 'Unduh'}</div>
+            </div>
           </div>
 
-          <div style={{padding:'10px 12px',fontSize:14,textAlign:'center'}}>🎬 Lagi muter: <b>Ep {current}</b> • 14 Episode • ❤️ {likeCount.toLocaleString()} suka • {followed ? '✅ Udah Follow' : '➕ Follow AZKAFAR.TV'}</div>
+          {/* JUDUL DI ATAS VIDEO */}
+          <div style={{position:'absolute',left:10,bottom:10,right:70,background:'linear-gradient(transparent, rgba(0,0,0,.75))',padding:'20px 8px 8px',borderRadius:10}}>
+            <div style={{fontSize:13,fontWeight:800}}>🎬 Lagi muter: Ep {current} • 14 Episode</div>
+            <div style={{fontSize:11,color:'#e5e7eb'}}>❤️ {likeCount.toLocaleString()} suka • {followed ? '✓ Mengikuti' : '+ Follow'} AZKAFAR.TV</div>
+          </div>
         </div>
 
-        <div style={{display:'flex',gap:10,marginTop:12}}>
-          <button onClick={()=>playEp(1)} style={{flex:1,padding:13,borderRadius:12,border:'none',fontWeight:800,background:'linear-gradient(90deg,#7c3aed,#ec4899)',color:'#fff'}}>▶ Lanjut Tonton</button>
-          <a href={AD_URL} target="_blank" style={{flex:1,padding:13,borderRadius:12,background:'transparent',color:'#fff',border:'1.5px solid #a855f7',fontWeight:800,textAlign:'center',textDecoration:'none'}}>Detail ⓘ</a>
+        {/* TOMBOL BAWAH VIDEO - DIPERKECIL */}
+        <div style={{display:'flex',gap:8,marginTop:12}}>
+          <button onClick={()=>playEp(current < 14 ? current+1 : 1)} style={{flex:1,padding:'10px 8px',borderRadius:10,border:'none',fontWeight:800,background:'linear-gradient(90deg,#7c3aed,#ec4899)',color:'#fff',fontSize:13}}>▶ Lanjut Tonton</button>
+          <button onClick={()=>setShowDetail(!showDetail)} style={{flex:1,padding:'10px 8px',borderRadius:10,background:'transparent',color:'#fff',border:'1.5px solid #a855f7',fontWeight:800,fontSize:13}}>Detail ⓘ</button>
         </div>
+        {showDetail && <div style={{marginTop:10,background:'rgba(0,0,0,.35)',padding:10,borderRadius:10,fontSize:12,lineHeight:1.5}}>Dihina mantan, dibalas takdir! Gadis miskin yang direndahkan mantan & keluarganya, ternyata pewaris konglomerat. Sekarang giliran dia yang bikin mereka menyesal. Romance • Drama • 102 Episode.</div>}
       </div>
 
-      <a href={AD_URL} target="_blank" style={{display:'block',margin:'16px 14px 0',background:'linear-gradient(90deg,#f59e0b,#ec4899)',padding:14,borderRadius:12,textAlign:'center',color:'#fff',fontWeight:800,textDecoration:'none',fontSize:14}}>
+      <a href={AD_URL} target="_blank" style={{display:'block',margin:'16px 14px 0',background:'linear-gradient(90deg,#f59e0b,#ec4899)',padding:12,borderRadius:12,textAlign:'center',color:'#fff',fontWeight:800,textDecoration:'none',fontSize:13}}>
         🔥 KLIK DI SINI - NONTON GRATIS TANPA IKLAN 🔥
       </a>
 
+      {/* URUTAN EPISODE - TETAP, JANGAN DIHAPUS */}
       <div style={{padding:'20px 14px'}}>
         <h3 style={{fontSize:21,margin:'0 0 14px'}}>Pilih Episode - Urut 1 sampai 14</h3>
         <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:14}}>
@@ -157,38 +142,19 @@ export default function Page() {
         </div>
       </div>
 
-      {/* POPUP SHARE KE SEMUA SOSMED + WA */}
+      {/* POPUP BAGIKAN - WA + SOSMED */}
       {showShare && (
-        <div onClick={()=>setShowShare(false)} style={{position:'fixed',inset:0,background:'rgba(0,0,0,.7)',zIndex:100,display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
-          <div onClick={(e)=>e.stopPropagation()} style={{background:'#1e1b3a',width:'100%',maxWidth:500,borderRadius:'20px 20px 0 0',padding:20,paddingBottom:30}}>
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-              <div style={{fontWeight:800,fontSize:16}}>Bagikan Ep {current}</div>
-              <div onClick={()=>setShowShare(false)} style={{cursor:'pointer',fontSize:20}}>✕</div>
+        <div onClick={()=>setShowShare(false)} style={{position:'fixed',inset:0,background:'rgba(0,0,0,.7)',zIndex:100,display:'flex',alignItems:'flex-end'}}>
+          <div onClick={(e)=>e.stopPropagation()} style={{width:'100%',background:'#1e1b3a',borderRadius:'20px 20px 0 0',padding:20}}>
+            <div style={{fontWeight:800,fontSize:16,marginBottom:14}}>Bagikan Ep {current} ke:</div>
+            <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+              <a href={`https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`} target="_blank" style={{flex:1,minWidth:70,background:'#25D366',color:'#fff',padding:12,borderRadius:12,textAlign:'center',textDecoration:'none',fontWeight:800,fontSize:13}}>WhatsApp</a>
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" style={{flex:1,minWidth:70,background:'#1877F2',color:'#fff',padding:12,borderRadius:12,textAlign:'center',textDecoration:'none',fontWeight:800,fontSize:13}}>Facebook</a>
+              <a href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`} target="_blank" style={{flex:1,minWidth:70,background:'#0088cc',color:'#fff',padding:12,borderRadius:12,textAlign:'center',textDecoration:'none',fontWeight:800,fontSize:13}}>Telegram</a>
+              <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`} target="_blank" style={{flex:1,minWidth:70,background:'#000',color:'#fff',padding:12,borderRadius:12,textAlign:'center',textDecoration:'none',fontWeight:800,fontSize:13,border:'1px solid #333'}}>X / Twitter</a>
             </div>
-            <div style={{fontSize:12,color:'#9ca3af',marginTop:4}}>DI HINA MANTAN DI BALAS TAKDIR - Ep {current} • Gratis di AZKAFAR.TV</div>
-            <div style={{display:'flex',gap:12,marginTop:18,overflowX:'auto'}}>
-              <a href={`https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareLink)}`} target="_blank" style={{textAlign:'center',textDecoration:'none',color:'#fff',minWidth:60}}>
-                <div style={{width:52,height:52,borderRadius:999,background:'#25D366',display:'flex',alignItems:'center',justifyContent:'center',fontSize:24,margin:'0 auto'}}>💬</div>
-                <div style={{fontSize:11,marginTop:6}}>WhatsApp</div>
-              </a>
-              <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareLink)}`} target="_blank" style={{textAlign:'center',textDecoration:'none',color:'#fff',minWidth:60}}>
-                <div style={{width:52,height:52,borderRadius:999,background:'#1877F2',display:'flex',alignItems:'center',justifyContent:'center',fontSize:24,margin:'0 auto'}}>f</div>
-                <div style={{fontSize:11,marginTop:6}}>Facebook</div>
-              </a>
-              <a href={`https://t.me/share/url?url=${encodeURIComponent(shareLink)}&text=${encodeURIComponent(shareText)}`} target="_blank" style={{textAlign:'center',textDecoration:'none',color:'#fff',minWidth:60}}>
-                <div style={{width:52,height:52,borderRadius:999,background:'#229ED9',display:'flex',alignItems:'center',justifyContent:'center',fontSize:24,margin:'0 auto'}}>✈️</div>
-                <div style={{fontSize:11,marginTop:6}}>Telegram</div>
-              </a>
-              <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareLink)}`} target="_blank" style={{textAlign:'center',textDecoration:'none',color:'#fff',minWidth:60}}>
-                <div style={{width:52,height:52,borderRadius:999,background:'#000',border:'1px solid #fff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20,margin:'0 auto'}}>𝕏</div>
-                <div style={{fontSize:11,marginTop:6}}>X / Twitter</div>
-              </a>
-              <div onClick={copyLink} style={{textAlign:'center',cursor:'pointer',minWidth:60}}>
-                <div style={{width:52,height:52,borderRadius:999,background:'#2a2340',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,margin:'0 auto'}}>🔗</div>
-                <div style={{fontSize:11,marginTop:6}}>{copied ? '✅ Tersalin!' : 'Salin Link'}</div>
-              </div>
-            </div>
-            <button onClick={()=>{window.open(AD_URL,'_blank'); setShowShare(false);}} style={{width:'100%',marginTop:18,padding:13,borderRadius:12,border:'none',background:'linear-gradient(90deg,#f59e0b,#ec4899)',color:'#fff',fontWeight:800}}>🔥 Bagikan & Nonton Tanpa Iklan</button>
+            <button onClick={()=>{navigator.clipboard.writeText(shareUrl); alert('Link disalin!');}} style={{width:'100%',marginTop:12,padding:12,borderRadius:12,border:'1px solid #a855f7',background:'transparent',color:'#fff',fontWeight:800}}>📋 Salin Link</button>
+            <button onClick={()=>setShowShare(false)} style={{width:'100%',marginTop:8,padding:12,borderRadius:12,border:'none',background:'#2a2340',color:'#fff'}}>Tutup</button>
           </div>
         </div>
       )}
@@ -196,4 +162,4 @@ export default function Page() {
       <div style={{textAlign:'center',fontSize:11,color:'#9ca3af'}}>AZKAFAR.TV • DOLARSHORT • Streaming Gratis 24/7</div>
     </div>
   );
-}
+          }
