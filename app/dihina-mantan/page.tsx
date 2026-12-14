@@ -23,7 +23,7 @@ const VIDEOS: Record<number, string> = {
 export default function Page() {
   const [current, setCurrent] = useState(1);
   const [range, setRange] = useState<[number, number]>([1, 14]);
-  const [playing, setPlaying] = useState(false);
+  const playerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -39,9 +39,11 @@ export default function Page() {
 
   const playEp = (n: number) => {
     setCurrent(n);
-    setPlaying(true);
     window.open(AD_URL, "_blank");
-    setTimeout(() => videoRef.current?.play(), 100);
+    setTimeout(() => {
+      playerRef.current?.scrollIntoView({behavior:'smooth', block:'center'});
+      videoRef.current?.play();
+    }, 150);
   };
 
   return (
@@ -55,28 +57,23 @@ export default function Page() {
         <span style={{display:'inline-block',background:'linear-gradient(90deg,#7c3aed,#ec4899)',padding:'7px 13px',borderRadius:999,fontSize:12,fontWeight:800}}>✓ SERBA GRATIS</span>
         <h1 style={{fontSize:32,lineHeight:1.15,margin:'14px 0'}}>Gratis semua episode,<br/>tanpa bayar</h1>
 
-        {/* === THUMBNAIL ATAS = VIDEO BENERAN, BISA DIKLIK === */}
+        {/* ATAS: CUMA THUMBNAIL FOTO AJA, GAK JADI VIDEO LAGI */}
         <div style={{display:'flex',gap:12,background:'rgba(0,0,0,.35)',borderRadius:16,padding:12,alignItems:'center'}}>
           <div style={{flex:1,minWidth:0}}>
             <h2 style={{fontSize:19,lineHeight:1.3,margin:0}}>DI HINA MANTAN DI BALAS TAKDIR</h2>
             <p style={{fontSize:11,color:'#c4b5fd',marginTop:6}}>Romance • Drama • 102 episode • 2024 • 24m</p>
-            <p style={{fontSize:11,color:'#4ade80',marginTop:6}}>▶ Pencet foto / video di kanan buat nonton</p>
+            <p style={{fontSize:11,color:'#4ade80',marginTop:6}}>▶ Pencet foto di kanan buat nonton</p>
           </div>
-          {/* Kalo belum dipencet = tampil foto cewek bengkel, kalo udah dipencet = jadi video muter */}
-          {!playing ? (
-            <div onClick={()=>playEp(current)} style={{position:'relative',width:92,height:108,flexShrink:0,cursor:'pointer'}}>
-              <img src="/thumb.jpg" style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:12}} />
-              <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:32,background:'rgba(0,0,0,.35)',borderRadius:12}}>▶</div>
-            </div>
-          ) : (
-            <video ref={videoRef} src={VIDEOS[current]} controls autoPlay playsInline style={{width:92,height:108,objectFit:'cover',borderRadius:12,flexShrink:0,background:'#000'}} />
-          )}
+          <div onClick={()=>playEp(current)} style={{position:'relative',width:92,height:108,flexShrink:0,cursor:'pointer'}}>
+            <img src="/thumb.jpg" style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:12}} />
+            <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:30,background:'rgba(0,0,0,.25)',borderRadius:12}}>▶</div>
+          </div>
         </div>
 
-        {/* === PLAYER BESAR DI BAWAH === */}
-        <div style={{marginTop:16,background:'#000',borderRadius:12,overflow:'hidden'}}>
+        {/* BAWAH: CUMA 1 VIDEO AJA, INI SATU-SATUNYA VIDEO */}
+        <div ref={playerRef} style={{marginTop:16,background:'#000',borderRadius:12,overflow:'hidden'}}>
           <video key={current} ref={videoRef} controls playsInline preload="metadata" poster="/thumb.jpg" style={{width:'100%',display:'block',aspectRatio:'9/16',maxHeight:520,background:'#000'}} src={VIDEOS[current]} />
-          <div style={{padding:'10px 12px',fontSize:14,textAlign:'center'}}>🎬 Lagi muter: <b>Ep {current}</b> • 14 Episode • Pencet Ep di bawah buat ganti</div>
+          <div style={{padding:'10px 12px',fontSize:14,textAlign:'center'}}>🎬 Lagi muter: <b>Ep {current}</b> • 14 Episode</div>
         </div>
 
         <div style={{display:'flex',gap:10,marginTop:12}}>
