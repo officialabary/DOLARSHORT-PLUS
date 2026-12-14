@@ -13,6 +13,8 @@ export default function AdminPage() {
   const [newPass, setNewPass] = useState("");
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
+  const [uploadingThumb, setUploadingThumb] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [videos, setVideos] = useState<any[]>([]);
   const [showAdd, setShowAdd] = useState(false);
@@ -76,8 +78,34 @@ export default function AdminPage() {
     setEditId(v.id); setShowAdd(true);
   }
 
+  // UPLOAD THUMBNAIL DARI GALERI
+  async function handleThumbFile(e: any) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingThumb(true);
+    const fileName = `thumb-${Date.now()}-${file.name}`;
+    const { error } = await supabase.storage.from("thumbnails").upload(fileName, file);
+    if (error) { alert("Gagal upload foto: " + error.message + "\n\nPastikan di Supabase udah bikin Bucket namanya 'thumbnails' dan Public."); setUploadingThumb(false); return; }
+    const { data } = supabase.storage.from("thumbnails").getPublicUrl(fileName);
+    setForm({ ...form, thumbnail_url: data.publicUrl });
+    setUploadingThumb(false);
+  }
+
+  // UPLOAD VIDEO DARI HP
+  async function handleVideoFile(e: any) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingVideo(true);
+    const fileName = `video-${Date.now()}-${file.name}`;
+    const { error } = await supabase.storage.from("videos").upload(fileName, file);
+    if (error) { alert("Gagal upload video: " + error.message + "\n\nPastikan di Supabase udah bikin Bucket namanya 'videos' dan Public."); setUploadingVideo(false); return; }
+    const { data } = supabase.storage.from("videos").getPublicUrl(fileName);
+    setForm({ ...form, video_url: data.publicUrl });
+    setUploadingVideo(false);
+  }
+
   async function handleSave() {
-    if (!form.title || !form.episode || !form.video_url) { alert("Isi Judul, Episode, dan Link Video!"); return; }
+    if (!form.title || !form.episode || !form.video_url) { alert("Isi Judul, Episode, dan Video!"); return; }
     setLoading(true);
     const payload = { title: form.title, drama: form.drama, episode: parseInt(form.episode), video_url: form.video_url, thumbnail_url: form.thumbnail_url };
     let error = null;
@@ -111,22 +139,34 @@ export default function AdminPage() {
         <h2 style={{ marginTop: 20 }}>Daftar Video ({videos.length})</h2>
         <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
           <button onClick={() => window.location.href = "/"} style={{ background: "#e50914", color: "#fff", border: "none", padding: "10px 16px", borderRadius: 20, fontWeight: "bold" }}>← Lihat Web Utama</button>
-          <button onClick={startAdd} style={{ background: "#06b6d4", color: "#fff", border: "none", padding: "10px 16px", borderRadius: 20, fontWeight: "bold" }}>+ Tambah Video</button>
+          <button onClick={startAdd} style={{ background: "#06b6d4", color: "#fff", border: "none", padding: "10px 16px", borderRadius: 20, fontWeight: "bold" }}>✏️ Edit Halaman Video</button>
         </div>
 
         {showAdd && (
           <div style={{ background: "rgba(255,255,255,0.08)", padding: 16, borderRadius: 16, marginBottom: 16 }}>
-            <b>{editId ? "Edit Video" : "Tambah Video Baru"}</b>
+            <b>{editId ? "Edit Video" : "Edit Halaman Video - Tambah Baru"}</b>
             <label style={{ display: "block", fontSize: 12, color: "#bbb", marginTop: 12 }}>Judul Video</label>
             <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Di Hina Mantan Di Balas Takdir" style={{ width: "100%", padding: 10, borderRadius: 10, border: "1px solid #333", background: "#111", color: "#fff", marginTop: 4, boxSizing: "border-box" }} />
             <label style={{ display: "block", fontSize: 12, color: "#bbb", marginTop: 10 }}>Drama</label>
             <input value={form.drama} onChange={(e) => setForm({ ...form, drama: e.target.value })} placeholder="Drama 1" style={{ width: "100%", padding: 10, borderRadius: 10, border: "1px solid #333", background: "#111", color: "#fff", marginTop: 4, boxSizing: "border-box" }} />
-            <label style={{ display: "block", fontSize: 12, color: "#bbb", marginTop: 10 }}>Episode (angka aja)</label>
+            <label style={{ display: "block", fontSize: 12, color: "#bbb", marginTop: 10 }}>Episode (angka aja - buat urutan rapi)</label>
             <input value={form.episode} onChange={(e) => setForm({ ...form, episode: e.target.value })} placeholder="1" inputMode="numeric" style={{ width: "100%", padding: 10, borderRadius: 10, border: "1px solid #333", background: "#111", color: "#fff", marginTop: 4, boxSizing: "border-box" }} />
-            <label style={{ display: "block", fontSize: 12, color: "#bbb", marginTop: 10 }}>Link Video (Supabase Storage / mp4)</label>
-            <input value={form.video_url} onChange={(e) => setForm({ ...form, video_url: e.target.value })} placeholder="https://..." style={{ width: "100%", padding: 10, borderRadius: 10, border: "1px solid #333", background: "#111", color: "#fff", marginTop: 4, boxSizing: "border-box" }} />
-            <label style={{ display: "block", fontSize: 12, color: "#bbb", marginTop: 10 }}>Link Thumbnail (opsional)</label>
-            <input value={form.thumbnail_url} onChange={(e) => setForm({ ...form, thumbnail_url: e.target.value })} placeholder="https://..." style={{ width: "100%", padding: 10, borderRadius: 10, border: "1px solid #333", background: "#111", color: "#fff", marginTop: 4, boxSizing: "border-box" }} />
+
+            <label style={{ display: "block", fontSize: 12, color: "#bbb", marginTop: 10 }}>Video</label>
+            <label style={{ display: "block", background: "#222", padding: 12, borderRadius: 10, textAlign: "center", marginTop: 4, cursor: "pointer" }}>
+              {uploadingVideo ? "⏳ Mengupload Video..." : form.video_url ? "✅ Video Terpilih - Klik untuk Ganti" : "📁 Pilih Video dari HP / Galeri"}
+              <input type="file" accept="video/*" onChange={handleVideoFile} style={{ display: "none" }} />
+            </label>
+            <input value={form.video_url} onChange={(e) => setForm({ ...form, video_url: e.target.value })} placeholder="Atau paste link https://..." style={{ width: "100%", padding: 10, borderRadius: 10, border: "1px solid #333", background: "#111", color: "#fff", marginTop: 6, boxSizing: "border-box" }} />
+
+            <label style={{ display: "block", fontSize: 12, color: "#bbb", marginTop: 12 }}>Thumbnail / Cover</label>
+            {form.thumbnail_url && <img src={form.thumbnail_url} style={{ width: "100%", height: 180, objectFit: "cover", borderRadius: 12, marginTop: 6 }} />}
+            <label style={{ display: "block", background: "#f59e0b", color: "#000", padding: 12, borderRadius: 10, textAlign: "center", marginTop: 6, cursor: "pointer", fontWeight: "bold" }}>
+              {uploadingThumb ? "⏳ Mengupload Foto..." : "📷 Pilih Foto dari Galeri untuk Thumbnail"}
+              <input type="file" accept="image/*" onChange={handleThumbFile} style={{ display: "none" }} />
+            </label>
+            <input value={form.thumbnail_url} onChange={(e) => setForm({ ...form, thumbnail_url: e.target.value })} placeholder="Atau paste link foto https://..." style={{ width: "100%", padding: 10, borderRadius: 10, border: "1px solid #333", background: "#111", color: "#fff", marginTop: 6, boxSizing: "border-box" }} />
+
             <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
               <button onClick={handleSave} disabled={loading} style={{ flex: 1, background: "#06b6d4", color: "#fff", border: "none", padding: 12, borderRadius: 12, fontWeight: "bold" }}>{loading ? "Menyimpan..." : "SIMPAN"}</button>
               <button onClick={() => setShowAdd(false)} style={{ flex: 1, background: "#333", color: "#fff", border: "none", padding: 12, borderRadius: 12 }}>Batal</button>
@@ -136,11 +176,14 @@ export default function AdminPage() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {videos.map((v: any) => (
-            <div key={v.id} style={{ background: "rgba(255,255,255,0.07)", padding: 12, borderRadius: 12 }}>
-              <b>{v.title}</b><div style={{ fontSize: 13, color: "#bbb" }}>{v.drama} • EP {v.episode}</div>
-              <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                <button onClick={() => startEdit(v)} style={{ flex: 1, background: "#f59e0b", color: "#000", border: "none", padding: "8px 0", borderRadius: 10, fontWeight: "bold" }}>✏️ Edit</button>
-                <button onClick={() => handleDelete(v.id, v.title)} style={{ flex: 1, background: "#e50914", color: "#fff", border: "none", padding: "8px 0", borderRadius: 10, fontWeight: "bold" }}>🗑️ Hapus</button>
+            <div key={v.id} style={{ background: "rgba(255,255,255,0.07)", padding: 12, borderRadius: 12, display: "flex", gap: 12 }}>
+              {v.thumbnail_url ? <img src={v.thumbnail_url} style={{ width: 90, height: 120, objectFit: "cover", borderRadius: 10 }} /> : <div style={{ width: 90, height: 120, background: "#222", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24 }}>🎬</div>}
+              <div style={{ flex: 1 }}>
+                <b>{v.title}</b><div style={{ fontSize: 13, color: "#bbb" }}>{v.drama} • EP {v.episode}</div>
+                <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                  <button onClick={() => startEdit(v)} style={{ flex: 1, background: "#f59e0b", color: "#000", border: "none", padding: "8px 0", borderRadius: 10, fontWeight: "bold" }}>✏️ Edit</button>
+                  <button onClick={() => handleDelete(v.id, v.title)} style={{ flex: 1, background: "#e50914", color: "#fff", border: "none", padding: "8px 0", borderRadius: 10, fontWeight: "bold" }}>🗑️ Hapus</button>
+                </div>
               </div>
             </div>
           ))}
