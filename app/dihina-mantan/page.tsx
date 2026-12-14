@@ -1,34 +1,29 @@
 "use client";
 import { useState, useEffect } from "react";
 
-// === KODE IKLAN LU - JANGAN DIHAPUS, INI SUMBER DOLAR ===
 const AD_URL = "https://asiafilm.org/4/bdbc5525d9985fb792fb7b3b7c6d2edf";
 
-// === 14 VIDEO LU - TINGGAL GANTI LINK-NYA DI SINI AJA ===
-// Kalo video lu di folder public/videos, formatnya: /videos/ep1.mp4
-// Kalo video lu di Drive/YouTube, paste link-nya di sini
 const VIDEOS: Record<number, string> = {
-  1: "/videos/ep1.mp4",
-  2: "/videos/ep2.mp4",
-  3: "/videos/ep3.mp4",
-  4: "/videos/ep4.mp4",
-  5: "/videos/ep5.mp4",
-  6: "/videos/ep6.mp4",
-  7: "/videos/ep7.mp4",
-  8: "/videos/ep8.mp4",
-  9: "/videos/ep9.mp4",
-  10: "/videos/ep10.mp4",
-  11: "/videos/ep11.mp4",
-  12: "/videos/ep12.mp4",
-  13: "/videos/ep13.mp4",
-  14: "/videos/ep14.mp4",
+  1: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797139074765.mp4",
+  2: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797147827053.mp4",
+  3: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797152680260.mp4",
+  4: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797156357721.mp4",
+  5: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797174225134.mp4",
+  6: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797180072931.mp4",
+  7: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797207778965.mp4",
+  8: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797207829025.mp4",
+  9: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797207873728.mp4",
+  10: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797207911969.mp4",
+  11: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797207951674.mp4",
+  12: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208007569.mp4",
+  13: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208056885.mp4",
+  14: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208108525.mp4",
 };
 
 export default function Page() {
   const [current, setCurrent] = useState(1);
   const [range, setRange] = useState<[number, number]>([1, 14]);
 
-  // LOAD IKLAN OTOMATIS PAS HALAMAN DIBUKA
   useEffect(() => {
     const s = document.createElement("script");
     s.src = AD_URL;
@@ -42,7 +37,6 @@ export default function Page() {
 
   const playEp = (n: number) => {
     setCurrent(n);
-    // Buka iklan 1x pas klik episode (biar dolar jalan), video tetep muter
     window.open(AD_URL, "_blank");
   };
 
@@ -64,9 +58,8 @@ export default function Page() {
           <img src="/thumb.jpg" style={{width:92,height:108,objectFit:'cover',borderRadius:12,flexShrink:0}} />
         </div>
 
-        {/* PLAYER VIDEO */}
         <div style={{marginTop:16,background:'#000',borderRadius:12,overflow:'hidden'}}>
-          <video key={current} controls playsInline style={{width:'100%',display:'block'}} src={VIDEOS[current]}>
+          <video key={current} controls playsInline preload="metadata" style={{width:'100%',display:'block'}} src={VIDEOS[current]}>
             Browser lu gak support video.
           </video>
           <div style={{padding:'10px 12px',fontSize:14,textAlign:'center'}}>🎬 Lagi muter: <b>Ep {current}</b> • 14 Episode</div>
@@ -78,7 +71,6 @@ export default function Page() {
         </div>
       </div>
 
-      {/* BANNER IKLAN - BIAR TETEP AKTIF */}
       <a href={AD_URL} target="_blank" style={{display:'block',margin:'16px 14px 0',background:'linear-gradient(90deg,#f59e0b,#ec4899)',padding:14,borderRadius:12,textAlign:'center',color:'#fff',fontWeight:800,textDecoration:'none',fontSize:14}}>
         🔥 KLIK DI SINI - NONTON GRATIS TANPA IKLAN 🔥
       </a>
@@ -95,9 +87,9 @@ export default function Page() {
             <div key={n} onClick={()=>playEp(n)} style={{padding:'15px 0',textAlign:'center',borderRadius:10,background: n===current ? 'linear-gradient(135deg,#7c3aed,#ec4899)' : '#0f0a25',border:'1.5px solid #7c3aed',fontWeight:700,fontSize:14,cursor:'pointer'}}>Ep {n}</div>
           ))}
         </div>
-        <p style={{fontSize:12,color:'#9ca3af',marginTop:12,textAlign:'center'}}>Ep 15 ke atas akan aktif kalo lu udah upload video lanjutannya.</p>
+        <p style={{fontSize:12,color:'#9ca3af',marginTop:12,textAlign:'center'}}>Ep 1-14 udah aktif semua, pake video lama lu. Ep 15 ke atas nyusul kalo lu upload lagi.</p>
       </div>
       <div style={{textAlign:'center',fontSize:11,color:'#9ca3af'}}>AZKAFAR.TV • DOLARSHORT • Streaming Gratis 24/7</div>
     </div>
   );
-          }
+}
