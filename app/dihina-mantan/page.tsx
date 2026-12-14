@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const AD_URL = "https://asiafilm.org/4/bdbc5525d9985fb792fb7b3b7c6d2edf";
 
@@ -23,6 +23,8 @@ const VIDEOS: Record<number, string> = {
 export default function Page() {
   const [current, setCurrent] = useState(1);
   const [range, setRange] = useState<[number, number]>([1, 14]);
+  const [playing, setPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const s = document.createElement("script");
@@ -37,7 +39,9 @@ export default function Page() {
 
   const playEp = (n: number) => {
     setCurrent(n);
+    setPlaying(true);
     window.open(AD_URL, "_blank");
+    setTimeout(() => videoRef.current?.play(), 100);
   };
 
   return (
@@ -50,19 +54,29 @@ export default function Page() {
       <div style={{margin:'0 14px',background:'rgba(15,10,35,.92)',border:'1px solid rgba(255,255,255,.12)',borderRadius:22,padding:18}}>
         <span style={{display:'inline-block',background:'linear-gradient(90deg,#7c3aed,#ec4899)',padding:'7px 13px',borderRadius:999,fontSize:12,fontWeight:800}}>✓ SERBA GRATIS</span>
         <h1 style={{fontSize:32,lineHeight:1.15,margin:'14px 0'}}>Gratis semua episode,<br/>tanpa bayar</h1>
+
+        {/* === THUMBNAIL ATAS = VIDEO BENERAN, BISA DIKLIK === */}
         <div style={{display:'flex',gap:12,background:'rgba(0,0,0,.35)',borderRadius:16,padding:12,alignItems:'center'}}>
           <div style={{flex:1,minWidth:0}}>
             <h2 style={{fontSize:19,lineHeight:1.3,margin:0}}>DI HINA MANTAN DI BALAS TAKDIR</h2>
             <p style={{fontSize:11,color:'#c4b5fd',marginTop:6}}>Romance • Drama • 102 episode • 2024 • 24m</p>
+            <p style={{fontSize:11,color:'#4ade80',marginTop:6}}>▶ Pencet foto / video di kanan buat nonton</p>
           </div>
-          <img src="/thumb.jpg" style={{width:92,height:108,objectFit:'cover',borderRadius:12,flexShrink:0}} />
+          {/* Kalo belum dipencet = tampil foto cewek bengkel, kalo udah dipencet = jadi video muter */}
+          {!playing ? (
+            <div onClick={()=>playEp(current)} style={{position:'relative',width:92,height:108,flexShrink:0,cursor:'pointer'}}>
+              <img src="/thumb.jpg" style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:12}} />
+              <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:32,background:'rgba(0,0,0,.35)',borderRadius:12}}>▶</div>
+            </div>
+          ) : (
+            <video ref={videoRef} src={VIDEOS[current]} controls autoPlay playsInline style={{width:92,height:108,objectFit:'cover',borderRadius:12,flexShrink:0,background:'#000'}} />
+          )}
         </div>
 
+        {/* === PLAYER BESAR DI BAWAH === */}
         <div style={{marginTop:16,background:'#000',borderRadius:12,overflow:'hidden'}}>
-          <video key={current} controls playsInline preload="metadata" style={{width:'100%',display:'block'}} src={VIDEOS[current]}>
-            Browser lu gak support video.
-          </video>
-          <div style={{padding:'10px 12px',fontSize:14,textAlign:'center'}}>🎬 Lagi muter: <b>Ep {current}</b> • 14 Episode</div>
+          <video key={current} ref={videoRef} controls playsInline preload="metadata" poster="/thumb.jpg" style={{width:'100%',display:'block',aspectRatio:'9/16',maxHeight:520,background:'#000'}} src={VIDEOS[current]} />
+          <div style={{padding:'10px 12px',fontSize:14,textAlign:'center'}}>🎬 Lagi muter: <b>Ep {current}</b> • 14 Episode • Pencet Ep di bawah buat ganti</div>
         </div>
 
         <div style={{display:'flex',gap:10,marginTop:12}}>
@@ -87,7 +101,6 @@ export default function Page() {
             <div key={n} onClick={()=>playEp(n)} style={{padding:'15px 0',textAlign:'center',borderRadius:10,background: n===current ? 'linear-gradient(135deg,#7c3aed,#ec4899)' : '#0f0a25',border:'1.5px solid #7c3aed',fontWeight:700,fontSize:14,cursor:'pointer'}}>Ep {n}</div>
           ))}
         </div>
-        <p style={{fontSize:12,color:'#9ca3af',marginTop:12,textAlign:'center'}}>Ep 1-14 udah aktif semua, pake video lama lu. Ep 15 ke atas nyusul kalo lu upload lagi.</p>
       </div>
       <div style={{textAlign:'center',fontSize:11,color:'#9ca3af'}}>AZKAFAR.TV • DOLARSHORT • Streaming Gratis 24/7</div>
     </div>
