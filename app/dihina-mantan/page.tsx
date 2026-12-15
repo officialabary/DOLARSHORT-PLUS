@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState, useMemo } from "react";
 
 const VIDEOS: Record<number, string> = {
   1: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208108524.mp4",
@@ -18,66 +18,38 @@ const VIDEOS: Record<number, string> = {
   13: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208108512.mp4",
   14: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208108511.mp4",
   15: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208108525.mp4",
-  16: "",
-  17: "",
-  18: "",
-  19: "",
-  20: "",
-  21: "",
-  22: "",
-  23: "",
-  24: "",
-  25: "",
-  26: "",
-  27: "",
-  28: "",
-  29: "",
-  30: "",
 };
 
 const EP_TITLE: Record<number, string> = {
-  1: "DI HINA MANTAN DI BALAS TAKDIR - EP 1",
-  2: "DI HINA MANTAN DI BALAS TAKDIR - EP 2",
-  3: "DI HINA MANTAN DI BALAS TAKDIR - EP 3",
-  4: "DI HINA MANTAN DI BALAS TAKDIR - EP 4",
-  5: "DI HINA MANTAN DI BALAS TAKDIR - EP 5",
-  6: "DI HINA MANTAN DI BALAS TAKDIR - EP 6",
-  7: "DI HINA MANTAN DI BALAS TAKDIR - EP 7",
-  8: "DI HINA MANTAN DI BALAS TAKDIR - EP 8",
-  9: "DI HINA MANTAN DI BALAS TAKDIR - EP 9",
-  10: "DI HINA MANTAN DI BALAS TAKDIR - EP 10",
-  11: "DI HINA MANTAN DI BALAS TAKDIR - EP 11",
-  12: "DI HINA MANTAN DI BALAS TAKDIR - EP 12",
-  13: "DI HINA MANTAN DI BALAS TAKDIR - EP 13",
-  14: "DI HINA MANTAN DI BALAS TAKDIR - EP 14",
-  15: "DI HINA MANTAN DI BALAS TAKDIR - EP 15",
-  16: "DI HINA MANTAN DI BALAS TAKDIR - EP 16",
-  17: "DI HINA MANTAN DI BALAS TAKDIR - EP 17",
-  18: "DI HINA MANTAN DI BALAS TAKDIR - EP 18",
-  19: "DI HINA MANTAN DI BALAS TAKDIR - EP 19",
-  20: "DI HINA MANTAN DI BALAS TAKDIR - EP 20",
-  21: "DI HINA MANTAN DI BALAS TAKDIR - EP 21",
-  22: "DI HINA MANTAN DI BALAS TAKDIR - EP 22",
-  23: "DI HINA MANTAN DI BALAS TAKDIR - EP 23",
-  24: "DI HINA MANTAN DI BALAS TAKDIR - EP 24",
-  25: "DI HINA MANTAN DI BALAS TAKDIR - EP 25",
-  26: "DI HINA MANTAN DI BALAS TAKDIR - EP 26",
-  27: "DI HINA MANTAN DI BALAS TAKDIR - EP 27",
-  28: "DI HINA MANTAN DI BALAS TAKDIR - EP 28",
-  29: "DI HINA MANTAN DI BALAS TAKDIR - EP 29",
-  30: "DI HINA MANTAN DI BALAS TAKDIR - EP 30",
+  1: "Kisah Amira, Anak Desa yang Merantau ke Kota",
+  2: "Amira Mulai Bekerja di Kota",
+  3: "Amira Bertemu Sahabat Baru di Kota",
+  4: "Amira Mulai Merasa Nyaman di Kota",
+  5: "Amira Dihina Mantan di Tempat Umum",
+  6: "Amira Bangkit Setelah Dihina Mantan",
+  7: "Amira Mulai Menata Hidup Baru",
+  8: "Amira Bertemu Pria Baik Hati",
+  9: "Amira dan Cinta Baru yang Tumbuh",
+  10: "Amira Mulai Sukses dan Dikenal",
+  11: "Amira Bertemu Mantan Lagi",
+  12: "Amira Tetap Tenang Walau Dihina",
+  13: "Amira Membuktikan Dirinya Berhasil",
+  14: "Amira Mulai Hidup Bahagia",
+  15: "Amira dan Takdir Baru yang Indah",
 };
 
 const ADS = [
-  "https://otieu.com/4/10102825",
-  "https://otieu.com/4/10101330",
-  "https://otieu.com/4/10101335",
+  "https://yourdomain.com/iklan1",
+  "https://yourdomain.com/iklan2",
+  "https://yourdomain.com/iklan3",
 ];
 
 export default function Page() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [current, setCurrent] = useState(1);
   const [range, setRange] = useState<[number, number]>([1, 14]);
+  const [showAd, setShowAd] = useState(false);
+  const [pendingEp, setPendingEp] = useState<number | null>(null);
 
   const eps = useMemo(() => {
     const arr: number[] = [];
@@ -86,68 +58,66 @@ export default function Page() {
   }, [range]);
 
   const playEp = (n: number) => {
-    if (!VIDEOS[n]) {
-      alert("Episode " + n + " belum tersedia / belum upload!");
-      return;
-    }
+    if (!VIDEOS[n]) return;
     setCurrent(n);
-    const ad = ADS[Math.floor(Math.random() * ADS.length)];
-    window.open(ad, "_blank");
+    const idx = Math.floor(Math.random() * ADS.length);
+    window.open(ADS[idx], "_blank");
     setTimeout(() => {
       videoRef.current?.play().catch(() => {});
     }, 300);
   };
 
-  return (
-    <div style={{ background: "#0b0b0f", minHeight: "100vh", color: "#fff", padding: 16 }}>
-      <a href="/" style={{ color: "#aaa", textDecoration: "none" }}>← Kembali</a>
-      <h1 style={{ fontSize: 20, marginTop: 12 }}>{EP_TITLE[current]}</h1>
-
-      <div style={{ maxWidth: 900, margin: "16px auto" }}>
-        {VIDEOS[current] ? (
-          <video
-            key={current}
-            ref={videoRef}
-            src={VIDEOS[current]}
-            controls
-            playsInline
-            preload="auto"
-            style={{ width: "100%", borderRadius: 12, background: "#000", aspectRatio: "16/9" }}
-          />
-        ) : (
-          <div style={{ width: "100%", aspectRatio: "16/9", background: "#000", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 20 }}>
-            Episode {current} belum tersedia.<br />Silahkan pilih episode lain.
-          </div>
-        )}
-
-        <div style={{ display: "flex", gap: 8, marginTop: 16, flexWrap: "wrap" }}>
-          <button onClick={() => setRange([1, 14])} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid #333", background: range[0] === 1 ? "#e50914" : "#222", color: "#fff" }}>Ep 1-14</button>
-          <button onClick={() => setRange([15, 30])} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid #333", background: range[0] === 15 ? "#e50914" : "#222", color: "#fff" }}>Ep 15-30</button>
-        </div>
-
-        <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
-          {eps.map((n) => (
-            <button
-              key={n}
-              onClick={() => playEp(n)}
-              style={{
-                padding: "10px 14px",
-                borderRadius: 8,
-                border: "1px solid #333",
-                background: current === n ? "#e50914" : VIDEOS[n] ? "#222" : "#111",
-                color: VIDEOS[n] ? "#fff" : "#666",
-                cursor: "pointer",
-              }}
-            >
-              Ep {n}
-            </button>
-          ))}
-        </div>
-
-        <p style={{ color: "#888", fontSize: 13, marginTop: 16 }}>
-          Kalau EP 16-30 masih abu-abu, artinya link-nya belum lu isi. Tinggal edit baris <b>16: ""</b> dst di code atas.
-        </p>
-      </div>
+  const renderButtons = (list: number[], active: number) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
+      {list.map((n) => (
+        <button
+          key={n}
+          onClick={() => playEp(n)}
+          style={{
+            padding: "8px 14px",
+            borderRadius: 999,
+            border: "none",
+            cursor: "pointer",
+            fontWeight: 700,
+            background: n === active ? "#22c55e" : "#e5e7eb",
+            color: n === active ? "#fff" : "#111",
+          }}
+        >
+          Ep {n}
+        </button>
+      ))}
     </div>
   );
-}
+
+  return (
+    <main style={{ maxWidth: 900, margin: "0 auto", padding: 16 }}>
+      <h1 style={{ textAlign: "center", fontSize: 22, fontWeight: 800 }}>
+        DI HINA MANTAN DI BALAS TAKDIR
+      </h1>
+      <p style={{ textAlign: "center", color: "#666" }}>
+        {EP_TITLE[current]} - Ep {current}
+      </p>
+
+      <video
+        ref={videoRef}
+        src={VIDEOS[current]}
+        controls
+        playsInline
+        preload="auto"
+        style={{ width: "100%", borderRadius: 12, background: "#000", aspectRatio: "16/9" }}
+      />
+
+      <div style={{ display: "flex", gap: 8, justifyContent: "center", margin: "16px 0" }}>
+        <button onClick={() => setRange([1, 14])} style={{ padding: "8px 16px", borderRadius: 999, border: "1px solid #ddd", cursor: "pointer", background: range[0] === 1 ? "#111" : "#fff", color: range[0] === 1 ? "#fff" : "#111" }}>Ep 1-14</button>
+        <button onClick={() => setRange([15, 30])} style={{ padding: "8px 16px", borderRadius: 999, border: "1px solid #ddd", cursor: "pointer", background: range[0] === 15 ? "#111" : "#fff", color: range[0] === 15 ? "#fff" : "#111" }}>Ep 15-30</button>
+      </div>
+
+      {renderButtons(eps, current)}
+
+      <div style={{ marginTop: 24, background: "#f8f8f8", padding: 16, borderRadius: 12 }}>
+        <h3>Semua Episode</h3>
+        {renderButtons(Array.from({ length: 15 }, (_, i) => i + 1), current)}
+      </div>
+    </main>
+  );
+                     }
