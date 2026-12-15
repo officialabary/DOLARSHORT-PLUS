@@ -19,18 +19,19 @@ const VIDEOS: Record<number, string> = {
   13: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208056885.mp4",
   14: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208108511.mp4",
   15: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208108525.mp4",
+  16: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/Five_characters_in_family_scene_decdab02%20(1).mp4",
 };
 
-const BASE_LIKE: Record<number, number> = { 1: 2423, 2: 1890, 3: 3102, 4: 1544, 5: 4210, 6: 987, 7: 2750, 8: 1980, 9: 3560, 10: 2210, 11: 1780, 12: 2900, 13: 1650, 14: 3120, 15: 5200 };
-const BASE_COMMENT: Record<number, number> = { 1: 50, 2: 42, 3: 88, 4: 31, 5: 120, 6: 25, 7: 64, 8: 48, 9: 92, 10: 55, 11: 38, 12: 71, 13: 29, 14: 84, 15: 143 };
-const BASE_SAVE: Record<number, number> = { 1: 162, 2: 120, 3: 210, 4: 98, 5: 340, 6: 76, 7: 188, 8: 140, 9: 245, 10: 160, 11: 112, 12: 195, 13: 90, 14: 220, 15: 410 };
-const BASE_SHARE: Record<number, number> = { 1: 43, 2: 35, 3: 61, 4: 22, 5: 89, 6: 18, 7: 52, 8: 39, 9: 67, 10: 44, 11: 30, 12: 58, 13: 21, 14: 63, 15: 98 };
+const BASE_LIKE: Record<number, number> = { 1: 2423, 2: 1890, 3: 3102, 4: 1544, 5: 4210, 6: 987, 7: 2750, 8: 1980, 9: 3560, 10: 2210, 11: 1780, 12: 2900, 13: 1650, 14: 3120, 15: 5200, 16: 6100 };
+const BASE_COMMENT: Record<number, number> = { 1: 50, 2: 42, 3: 88, 4: 31, 5: 120, 6: 25, 7: 64, 8: 48, 9: 92, 10: 55, 11: 38, 12: 71, 13: 29, 14: 84, 15: 143, 16: 167 };
+const BASE_SAVE: Record<number, number> = { 1: 162, 2: 120, 3: 210, 4: 98, 5: 340, 6: 76, 7: 188, 8: 140, 9: 245, 10: 160, 11: 112, 12: 195, 13: 90, 14: 220, 15: 410, 16: 480 };
+const BASE_SHARE: Record<number, number> = { 1: 43, 2: 35, 3: 61, 4: 22, 5: 89, 6: 18, 7: 52, 8: 39, 9: 67, 10: 44, 11: 30, 12: 58, 13: 21, 14: 63, 15: 98, 16: 112 };
 
 type Cmt = { id: number; user: string; text: string; replies: { user: string; text: string }[] };
 
 export default function Page() {
   const [current, setCurrent] = useState(1);
-  const [range, setRange] = useState<[number, number]>([1, 15]);
+  const [range, setRange] = useState<[number, number]>([1, 16]);
   const playerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -48,6 +49,7 @@ export default function Page() {
   const [comments, setComments] = useState<Record<number, Cmt[]>>({
     1: [{ id: 1, user: "@penonton1", text: "Seru banget 🔥", replies: [{ user: "Admin AZKAFAR", text: "Makasih! Lanjut Ep 2 ya 🔥" }] }, { id: 2, user: "@penonton2", text: "Lanjut Ep 2 dong!", replies: [] }],
     15: [{ id: 1, user: "@penonton1", text: "Akhirnya Ep 15 keluar!", replies: [{ user: "Admin AZKAFAR", text: "Iya! Jangan lupa share ya 🙏" }] }],
+    16: [{ id: 1, user: "@penonton1", text: "Ep 16 akhirnya rilis! 🔥", replies: [{ user: "Admin AZKAFAR", text: "Iya! Tonton sampe abis ya 🔥" }] }],
   });
   const [isAdmin, setIsAdmin] = useState(false);
   const [showAdminLogin, setShowAdminLogin] = useState(false);
@@ -164,9 +166,6 @@ export default function Page() {
         <div ref={playerRef} style={{ marginTop: 12, background: "#000", borderRadius: 12, overflow: "hidden", maxWidth: 420, marginLeft: "auto", marginRight: "auto", position: "relative" }}>
           <video key={current} ref={videoRef} controls playsInline preload="auto" poster="/thumb.jpg" onDoubleClick={spawnHearts} style={{ width: "100%", display: "block", aspectRatio: "9/16", height: "auto", background: "#000", objectFit: "contain" }} src={VIDEOS[current]} />
 
-          {/* YANG DITANDAI IJO UDAH GUA HILANGIN - BADGE HD + GEAR UDAH GAK ADA */}
-
-          {/* LOVE BERTERBANGAN */}
           {hearts.map(h => (
             <div key={h.id} style={{ position: "absolute", left: h.x + "%", bottom: 90, fontSize: h.size, zIndex: 30, pointerEvents: "none", animation: `flyHeart 1.4s ease-out ${h.delay}s forwards` }}>❤️</div>
           ))}
@@ -206,7 +205,7 @@ export default function Page() {
             <div style={{ fontSize: 12, opacity: 0.9, marginTop: 2 }}>DI HINA MANTAN DI BALAS TAKDIR - Ep {current} 🔥 #dramashort #fyp</div>
           </div>
 
-          <div onClick={() => setShowSetting(!showSetting)} style={{ padding: "10px 12px", fontSize: 14, textAlign: "center", cursor: "pointer" }}>🎬 Lagi muter: <b>Ep {current}</b> • 15 Episode • ⚙️ Kualitas</div>
+          <div onClick={() => setShowSetting(!showSetting)} style={{ padding: "10px 12px", fontSize: 14, textAlign: "center", cursor: "pointer" }}>🎬 Lagi muter: <b>Ep {current}</b> • 16 Episode • ⚙️ Kualitas</div>
         </div>
 
         {showSetting && (
@@ -274,14 +273,14 @@ export default function Page() {
         )}
 
         <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
-          <button onClick={() => playEp(current === 15 ? 1 : current + 1)} style={{ flex: 1, padding: 13, borderRadius: 12, border: "none", fontWeight: 800, background: "linear-gradient(90deg,#7c3aed,#ec4899)", color: "#fff" }}>▶ Lanjut Tonton</button>
+          <button onClick={() => playEp(current === 16 ? 1 : current + 1)} style={{ flex: 1, padding: 13, borderRadius: 12, border: "none", fontWeight: 800, background: "linear-gradient(90deg,#7c3aed,#ec4899)", color: "#fff" }}>▶ Lanjut Tonton</button>
           <a href={AD_URL} target="_blank" style={{ flex: 1, padding: 13, borderRadius: 12, background: "transparent", color: "#fff", border: "1.5px solid #a855f7", fontWeight: 800, textAlign: "center", textDecoration: "none" }}>Detail ⓘ</a>
         </div>
 
         <div style={{ paddingTop: 16 }}>
-          <h3 style={{ fontSize: 18, margin: "0 0 12px" }}>Pilih Episode - Urut 1 sampai 15</h3>
+          <h3 style={{ fontSize: 18, margin: "0 0 12px" }}>Pilih Episode - Urut 1 sampai 16</h3>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-            {([[1,15],[16,30],[31,60],[61,90],[91,102]] as [number,number][]).map(([a,b]) => (
+            {([[1,16],[17,30],[31,60],[61,90],[91,102]] as [number,number][]).map(([a,b]) => (
               <button key={a} onClick={() => setRange([a,b])} style={{ padding: "10px 16px", borderRadius: 10, border: "none", fontWeight: 700, background: range[0] === a ? "linear-gradient(90deg,#7c3aed,#ec4899)" : "#2a2340", color: "#fff" }}>{a}-{b}</button>
             ))}
           </div>
@@ -304,7 +303,7 @@ export default function Page() {
       <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "#000", borderTop: "1px solid rgba(255,255,255,.15)", display: "flex", justifyContent: "space-around", padding: "8px 0 10px", zIndex: 999 }}>
         <div onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} style={{ textAlign: "center", cursor: "pointer" }}><div style={{ fontSize: 22 }}>🏠</div><div style={{ fontSize: 11 }}>Beranda</div></div>
         <div onClick={() => window.open(AD_URL, "_blank")} style={{ textAlign: "center", cursor: "pointer" }}><div style={{ fontSize: 22 }}>🛍️</div><div style={{ fontSize: 11 }}>Toko</div></div>
-        <div onClick={() => playEp(current === 15 ? 1 : current + 1)} style={{ textAlign: "center", cursor: "pointer" }}><div style={{ fontSize: 22, background: "#fff", color: "#000", borderRadius: 8, padding: "0 12px", fontWeight: 900, border: "2px solid #fe2c55" }}>+</div><div style={{ fontSize: 11 }}>Upload</div></div>
+        <div onClick={() => playEp(current === 16 ? 1 : current + 1)} style={{ textAlign: "center", cursor: "pointer" }}><div style={{ fontSize: 22, background: "#fff", color: "#000", borderRadius: 8, padding: "0 12px", fontWeight: 900, border: "2px solid #fe2c55" }}>+</div><div style={{ fontSize: 11 }}>Upload</div></div>
         <div onClick={() => { setShowComment(true); playerRef.current?.scrollIntoView({ behavior: "smooth" }); }} style={{ textAlign: "center", cursor: "pointer" }}><div style={{ fontSize: 22 }}>💬</div><div style={{ fontSize: 11 }}>Kotak Masuk</div></div>
         <div onClick={() => showToast(followed ? "✅ Udah follow @azkafar.tv" : "Pencet + merah di profil buat follow")} style={{ textAlign: "center", cursor: "pointer" }}><div style={{ fontSize: 22 }}>👤</div><div style={{ fontSize: 11 }}>Profil</div></div>
       </div>
