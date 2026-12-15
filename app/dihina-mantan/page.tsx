@@ -46,16 +46,15 @@ export default function Page() {
 
   return (
     <div style={{ minHeight: "100vh", backgroundColor: "#070412", color: "#fff", backgroundImage: "url('/bg.jpg')", backgroundSize: "cover", backgroundPosition: "center top", paddingBottom: 90 }}>
+      {/* HEADER - 3 ICON UDAH GUA HAPUS, SERBA GRATIS PINDAH KE SINI */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "18px 16px" }}>
         <div style={{ fontWeight: 900, fontSize: 19, color: "#38bdf8" }}>▶ AZKAFAR<span style={{ color: "#ec4899" }}>.TV</span></div>
-        <div style={{ fontSize: 20 }}>🔍 🔔 👤</div>
+        <span style={{ display: "inline-block", background: "linear-gradient(90deg,#7c3aed,#ec4899)", padding: "7px 13px", borderRadius: 999, fontSize: 12, fontWeight: 800 }}>✓ SERBA GRATIS</span>
       </div>
 
       <div style={{ margin: "0 14px", background: "rgba(15,10,35,.92)", border: "1px solid rgba(255,255,255,.12)", borderRadius: 22, padding: 14 }}>
-        <span style={{ display: "inline-block", background: "linear-gradient(90deg,#7c3aed,#ec4899)", padding: "7px 13px", borderRadius: 999, fontSize: 12, fontWeight: 800 }}>✓ SERBA GRATIS</span>
-
-        {/* INFO JUDUL - TULISAN GEDE + TULISAN HIJAU UDAH GUA HILANGIN */}
-        <div style={{ display: "flex", gap: 12, background: "rgba(0,0,0,.35)", borderRadius: 16, padding: 12, alignItems: "center", marginTop: 12 }}>
+        {/* INFO JUDUL */}
+        <div style={{ display: "flex", gap: 12, background: "rgba(0,0,0,.35)", borderRadius: 16, padding: 12, alignItems: "center" }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <h2 style={{ fontSize: 19, lineHeight: 1.3, margin: 0 }}>DI HINA MANTAN DI BALAS TAKDIR</h2>
             <p style={{ fontSize: 11, color: "#c4b5fd", marginTop: 6 }}>Romance • Drama • 102 episode • 2024 • 24m</p>
@@ -77,7 +76,7 @@ export default function Page() {
           <a href={AD_URL} target="_blank" style={{ flex: 1, padding: 13, borderRadius: 12, background: "transparent", color: "#fff", border: "1.5px solid #a855f7", fontWeight: 800, textAlign: "center", textDecoration: "none" }}>Detail ⓘ</a>
         </div>
 
-        {/* ANTRIAN EPISODE LANGSUNG DI BAWAH VIDEO, BIAR KELIATAN */}
+        {/* ANTRIAN EPISODE LANGSUNG DI BAWAH VIDEO */}
         <div style={{ paddingTop: 16 }}>
           <h3 style={{ fontSize: 18, margin: "0 0 12px" }}>Pilih Episode - Urut 1 sampai 15</h3>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
