@@ -41,7 +41,6 @@ export default function Page() {
   const [commentText, setCommentText] = useState("");
   const [toast, setToast] = useState("");
 
-  // BARU: Kecepatan + Resolusi + Love Terbang + Komentar Admin
   const [speed, setSpeed] = useState(1);
   const [res, setRes] = useState("720P HD");
   const [showSetting, setShowSetting] = useState(false);
@@ -74,7 +73,6 @@ export default function Page() {
     }, 300);
   };
 
-  // LOVE BERTERBANGAN
   const spawnHearts = () => {
     const arr = Array.from({ length: 12 }, (_, i) => ({ id: Date.now() + i, x: 20 + Math.random() * 60, size: 18 + Math.random() * 26, delay: Math.random() * 0.4 }));
     setHearts(arr);
@@ -166,9 +164,7 @@ export default function Page() {
         <div ref={playerRef} style={{ marginTop: 12, background: "#000", borderRadius: 12, overflow: "hidden", maxWidth: 420, marginLeft: "auto", marginRight: "auto", position: "relative" }}>
           <video key={current} ref={videoRef} controls playsInline preload="auto" poster="/thumb.jpg" onDoubleClick={spawnHearts} style={{ width: "100%", display: "block", aspectRatio: "9/16", height: "auto", background: "#000", objectFit: "contain" }} src={VIDEOS[current]} />
 
-          {/* ICON SETTING - KECEPATAN + RESOLUSI */}
-          <div onClick={() => setShowSetting(!showSetting)} style={{ position: "absolute", top: 10, right: 10, zIndex: 20, width: 38, height: 38, borderRadius: "50%", background: "rgba(0,0,0,.65)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, cursor: "pointer", border: "1px solid rgba(255,255,255,.3)" }}>⚙️</div>
-          <div style={{ position: "absolute", top: 10, left: 10, zIndex: 20, background: "rgba(0,0,0,.65)", padding: "4px 8px", borderRadius: 6, fontSize: 11, fontWeight: 800 }}>HD • {res} • {speed}x</div>
+          {/* YANG DITANDAI IJO UDAH GUA HILANGIN - BADGE HD + GEAR UDAH GAK ADA */}
 
           {/* LOVE BERTERBANGAN */}
           {hearts.map(h => (
@@ -210,10 +206,9 @@ export default function Page() {
             <div style={{ fontSize: 12, opacity: 0.9, marginTop: 2 }}>DI HINA MANTAN DI BALAS TAKDIR - Ep {current} 🔥 #dramashort #fyp</div>
           </div>
 
-          <div style={{ padding: "10px 12px", fontSize: 14, textAlign: "center" }}>🎬 Lagi muter: <b>Ep {current}</b> • 15 Episode</div>
+          <div onClick={() => setShowSetting(!showSetting)} style={{ padding: "10px 12px", fontSize: 14, textAlign: "center", cursor: "pointer" }}>🎬 Lagi muter: <b>Ep {current}</b> • 15 Episode • ⚙️ Kualitas</div>
         </div>
 
-        {/* PANEL KUALITAS KAYA DI FOTO - KECEPATAN + RESOLUSI + UNDUH */}
         {showSetting && (
           <div style={{ marginTop: 12, background: "#0f0a25", border: "1px solid rgba(255,255,255,.15)", borderRadius: 14, padding: 14 }}>
             <div style={{ fontWeight: 900, fontSize: 16, marginBottom: 4 }}>Kualitas</div>
