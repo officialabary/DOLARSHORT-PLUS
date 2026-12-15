@@ -18,12 +18,12 @@ const VIDEOS: Record<number, string> = {
   12: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208007569.mp4",
   13: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208056885.mp4",
   14: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208108511.mp4",
-  15: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208108525.mp4",
+  16: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208108525.mp4",
 };
 
 export default function Page() {
   const [current, setCurrent] = useState(1);
-  const [range, setRange] = useState<[number, number]>([1, 15]);
+  const [range, setRange] = useState<[number, number]>([1, 16]);
   const playerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -31,7 +31,7 @@ export default function Page() {
   for (let i = range[0]; i <= range[1]; i++) eps.push(i);
 
   const playEp = (n: number) => {
-    if (!VIDEOS[n]) { alert("Ep " + n + " belum ada / Coming Soon"); return; }
+    if (!VIDEOS[n]) { alert("Ep " + n + " belum ada / Coming Soon - kirim linknya biar gua aktifin"); return; }
     setCurrent(n);
     window.open(AD_URL, "_blank");
     setTimeout(() => {
@@ -42,6 +42,13 @@ export default function Page() {
         v.play().catch(() => {});
       }
     }, 300);
+  };
+
+  const nextEp = () => {
+    let n = current + 1;
+    if (n === 15) n = 16;
+    if (n > 16) n = 1;
+    playEp(n);
   };
 
   return (
@@ -69,11 +76,11 @@ export default function Page() {
 
         <div ref={playerRef} style={{ marginTop: 16, background: "#000", borderRadius: 12, overflow: "hidden" }}>
           <video key={current} ref={videoRef} controls playsInline preload="auto" poster="/thumb.jpg" style={{ width: "100%", display: "block", aspectRatio: "9/16", maxHeight: 520, background: "#000" }} src={VIDEOS[current]} />
-          <div style={{ padding: "10px 12px", fontSize: 14, textAlign: "center" }}>🎬 Lagi muter: <b>Ep {current}</b> • 15 Episode</div>
+          <div style={{ padding: "10px 12px", fontSize: 14, textAlign: "center" }}>🎬 Lagi muter: <b>Ep {current}</b> • 16 Episode</div>
         </div>
 
         <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
-          <button onClick={() => playEp(current === 15 ? 1 : current + 1)} style={{ flex: 1, padding: 13, borderRadius: 12, border: "none", fontWeight: 800, background: "linear-gradient(90deg,#7c3aed,#ec4899)", color: "#fff" }}>▶ Lanjut Tonton</button>
+          <button onClick={nextEp} style={{ flex: 1, padding: 13, borderRadius: 12, border: "none", fontWeight: 800, background: "linear-gradient(90deg,#7c3aed,#ec4899)", color: "#fff" }}>▶ Lanjut Tonton</button>
           <a href={AD_URL} target="_blank" style={{ flex: 1, padding: 13, borderRadius: 12, background: "transparent", color: "#fff", border: "1.5px solid #a855f7", fontWeight: 800, textAlign: "center", textDecoration: "none" }}>Detail ⓘ</a>
         </div>
       </div>
@@ -83,9 +90,9 @@ export default function Page() {
       </a>
 
       <div style={{ padding: "20px 14px" }}>
-        <h3 style={{ fontSize: 21, margin: "0 0 14px" }}>Pilih Episode - Urut 1 sampai 15</h3>
+        <h3 style={{ fontSize: 21, margin: "0 0 14px" }}>Pilih Episode - Urut 1 sampai 16</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
-          {([[1,15],[16,30],[31,60],[61,90],[91,102]] as [number,number][]).map(([a,b]) => (
+          {([[1,16],[17,30],[31,60],[61,90],[91,102]] as [number,number][]).map(([a,b]) => (
             <button key={a} onClick={() => setRange([a,b])} style={{ padding: "10px 16px", borderRadius: 10, border: "none", fontWeight: 700, background: range[0] === a ? "linear-gradient(90deg,#7c3aed,#ec4899)" : "#2a2340", color: "#fff" }}>{a}-{b}</button>
           ))}
         </div>
@@ -94,6 +101,7 @@ export default function Page() {
             <div key={n} onClick={() => playEp(n)} style={{ padding: "15px 0", textAlign: "center", borderRadius: 10, background: n === current ? "linear-gradient(135deg,#7c3aed,#ec4899)" : "#0f0a25", border: "1.5px solid #7c3aed", fontWeight: 700, fontSize: 14, cursor: "pointer", opacity: VIDEOS[n] ? 1 : 0.45 }}>Ep {n}</div>
           ))}
         </div>
+        <p style={{ fontSize: 12, color: "#9ca3af", textAlign: "center", marginTop: 12 }}>Ep 15 Coming Soon - belum ada linknya</p>
       </div>
       <div style={{ textAlign: "center", fontSize: 11, color: "#9ca3af" }}>AZKAFAR.TV • DOLARSHORT • Streaming Gratis 24/7</div>
     </div>
