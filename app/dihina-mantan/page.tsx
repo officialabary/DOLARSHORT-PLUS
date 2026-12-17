@@ -28,18 +28,19 @@ const VIDEOS: Record<number, string> = {
   15: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1797208108525.mp4",
   16: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/lv_0_20261215194820.mp4",
   17: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/lv_0_20261215194820.mp4",
+  18: "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/Ajeng%20dan%20Adit.mp4",
 };
 
-const BASE_LIKE: Record<number, number> = { 1: 2423, 2: 1890, 3: 3102, 4: 1544, 5: 4210, 6: 987, 7: 2750, 8: 1980, 9: 3560, 10: 2210, 11: 1780, 12: 2900, 13: 1650, 14: 3120, 15: 5200, 16: 6100, 17: 6800 };
-const BASE_COMMENT: Record<number, number> = { 1: 50, 2: 42, 3: 88, 4: 31, 5: 120, 6: 25, 7: 64, 8: 48, 9: 92, 10: 55, 11: 38, 12: 71, 13: 29, 14: 84, 15: 143, 16: 167, 17: 189 };
-const BASE_SAVE: Record<number, number> = { 1: 162, 2: 120, 3: 210, 4: 98, 5: 340, 6: 76, 7: 188, 8: 140, 9: 245, 10: 160, 11: 112, 12: 195, 13: 90, 14: 220, 15: 410, 16: 480, 17: 540 };
-const BASE_SHARE: Record<number, number> = { 1: 43, 2: 35, 3: 61, 4: 22, 5: 89, 6: 18, 7: 52, 8: 39, 9: 67, 10: 44, 11: 30, 12: 58, 13: 21, 14: 63, 15: 98, 16: 112, 17: 130 };
+const BASE_LIKE: Record<number, number> = { 1: 2423, 2: 1890, 3: 3102, 4: 1544, 5: 4210, 6: 987, 7: 2750, 8: 1980, 9: 3560, 10: 2210, 11: 1780, 12: 2900, 13: 1650, 14: 3120, 15: 5200, 16: 6100, 17: 6800, 18: 7400 };
+const BASE_COMMENT: Record<number, number> = { 1: 50, 2: 42, 3: 88, 4: 31, 5: 120, 6: 25, 7: 64, 8: 48, 9: 92, 10: 55, 11: 38, 12: 71, 13: 29, 14: 84, 15: 143, 16: 167, 17: 189, 18: 210 };
+const BASE_SAVE: Record<number, number> = { 1: 162, 2: 120, 3: 210, 4: 98, 5: 340, 6: 76, 7: 188, 8: 140, 9: 245, 10: 160, 11: 112, 12: 195, 13: 90, 14: 220, 15: 410, 16: 480, 17: 540, 18: 610 };
+const BASE_SHARE: Record<number, number> = { 1: 43, 2: 35, 3: 61, 4: 22, 5: 89, 6: 18, 7: 52, 8: 39, 9: 67, 10: 44, 11: 30, 12: 58, 13: 21, 14: 63, 15: 98, 16: 112, 17: 130, 18: 148 };
 
 type Cmt = { id: number; user_name: string; text: string; likes: number; parent_id: number | null; created_at: string };
 
 export default function Page() {
   const [current, setCurrent] = useState(1);
-  const [range, setRange] = useState<[number, number]>([1, 17]);
+  const [range, setRange] = useState<[number, number]>([1, 18]);
   const playerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [liked, setLiked] = useState<Record<number, boolean>>({});
@@ -108,7 +109,7 @@ export default function Page() {
     if (res.ok) { setReplyText(""); setReplyTo(null); showToast("✅ Balasan Admin terkirim!"); loadComments(current); }
   };
   const loginAdmin = () => { if (adminPass === "AZKA123") { setIsAdmin(true); setShowAdminLogin(false); showToast("✅ Login Admin berhasil! Sekarang bisa balas + like komen"); } else showToast("❌ Password Admin salah"); };
-  const goBeranda = () => { setActiveTab("beranda"); setShowUpload(false); setShowProfile(false); setCurrent(1); setRange([1, 17]); setShowComment(false); window.scrollTo({ top: 0, behavior: "smooth" }); showToast("🏠 Beranda - Ep 1"); };
+  const goBeranda = () => { setActiveTab("beranda"); setShowUpload(false); setShowProfile(false); setCurrent(1); setRange([1, 18]); setShowComment(false); window.scrollTo({ top: 0, behavior: "smooth" }); showToast("🏠 Beranda - Ep 1"); };
   const goYoutube = () => { setActiveTab("youtube"); window.open(YT_URL, "_blank"); showToast("▶️ Buka YouTube @azkafartv"); };
   const goTiktok = () => { setActiveTab("tiktok"); window.open(TIKTOK_URL, "_blank"); showToast("🎵 Buka TikTok @azkafartv"); };
   const goUpload = () => { setActiveTab("upload"); setShowProfile(false); setShowUpload(true); };
@@ -171,7 +172,7 @@ export default function Page() {
             <div style={{ fontWeight: 800, fontSize: 15 }}>@azkafar.tv</div>
             <div style={{ fontSize: 12, opacity: 0.9, marginTop: 2 }}>DI HINA MANTAN DI BALAS TAKDIR - Ep {current} 🔥 #dramashort #fyp</div>
           </div>
-          <div onClick={() => setShowSetting(!showSetting)} style={{ padding: "10px 12px", fontSize: 14, textAlign: "center", cursor: "pointer" }}>🎬 Lagi muter: <b>Ep {current}</b> • 17 Episode • ⚙️ Kualitas</div>
+          <div onClick={() => setShowSetting(!showSetting)} style={{ padding: "10px 12px", fontSize: 14, textAlign: "center", cursor: "pointer" }}>🎬 Lagi muter: <b>Ep {current}</b> • 18 Episode • ⚙️ Kualitas</div>
         </div>
         {showSetting && (
           <div style={{ marginTop: 12, background: "#0f0a25", border: "1px solid rgba(255,255,255,.15)", borderRadius: 14, padding: 14 }}>
@@ -241,13 +242,13 @@ export default function Page() {
           </div>
         )}
         <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
-          <button onClick={() => playEp(current === 17 ? 1 : current + 1)} style={{ flex: 1, padding: 13, borderRadius: 12, border: "none", fontWeight: 800, background: "linear-gradient(90deg,#7c3aed,#ec4899)", color: "#fff" }}>▶ Lanjut Tonton</button>
+          <button onClick={() => playEp(current === 18 ? 1 : current + 1)} style={{ flex: 1, padding: 13, borderRadius: 12, border: "none", fontWeight: 800, background: "linear-gradient(90deg,#7c3aed,#ec4899)", color: "#fff" }}>▶ Lanjut Tonton</button>
           <a href={AD_URL} target="_blank" style={{ flex: 1, padding: 13, borderRadius: 12, background: "transparent", color: "#fff", border: "1.5px solid #a855f7", fontWeight: 800, textAlign: "center", textDecoration: "none" }}>Detail ⓘ</a>
         </div>
         <div style={{ paddingTop: 16 }}>
-          <h3 style={{ fontSize: 18, margin: "0 0 12px" }}>Pilih Episode - Urut 1 sampai 17</h3>
+          <h3 style={{ fontSize: 18, margin: "0 0 12px" }}>Pilih Episode - Urut 1 sampai 18</h3>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-            {([[1,17],[18,30],[31,60],[61,90],[91,102]] as [number,number][]).map(([a,b]) => (
+            {([[1,18],[19,30],[31,60],[61,90],[91,102]] as [number,number][]).map(([a,b]) => (
               <button key={a} onClick={() => setRange([a,b])} style={{ padding: "10px 16px", borderRadius: 10, border: "none", fontWeight: 700, background: range[0] === a ? "linear-gradient(90deg,#7c3aed,#ec4899)" : "#2a2340", color: "#fff" }}>{a}-{b}</button>
             ))}
           </div>
@@ -300,12 +301,12 @@ export default function Page() {
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 900, fontSize: 16 }}>@azkafar.tv</div>
                 <div style={{ fontSize: 12, color: "#c4b5fd" }}>AZKAFAR.TV • Admin: {WA_NAME}</div>
-                <div style={{ fontSize: 12, color: "#9ca3af" }}>17 Episode • Gratis • Drama Short</div>
+                <div style={{ fontSize: 12, color: "#9ca3af" }}>18 Episode • Gratis • Drama Short</div>
               </div>
               <button onClick={toggleFollow} style={{ background: followed ? "#16a34a" : "#fe2c55", color: "#fff", border: "none", padding: "8px 14px", borderRadius: 999, fontWeight: 800, fontSize: 12 }}>{followed ? "✓ Followed" : "+ Follow"}</button>
             </div>
             <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
-              <div style={{ flex: 1, textAlign: "center", background: "rgba(255,255,255,.06)", padding: 12, borderRadius: 12 }}><div style={{ fontWeight: 900 }}>17</div><div style={{ fontSize: 11, color: "#9ca3af" }}>Video</div></div>
+              <div style={{ flex: 1, textAlign: "center", background: "rgba(255,255,255,.06)", padding: 12, borderRadius: 12 }}><div style={{ fontWeight: 900 }}>18</div><div style={{ fontSize: 11, color: "#9ca3af" }}>Video</div></div>
               <div style={{ flex: 1, textAlign: "center", background: "rgba(255,255,255,.06)", padding: 12, borderRadius: 12 }}><div style={{ fontWeight: 900 }}>{saveCount.toLocaleString("id-ID")}</div><div style={{ fontSize: 11, color: "#9ca3af" }}>Disimpan</div></div>
               <div style={{ flex: 1, textAlign: "center", background: "rgba(255,255,255,.06)", padding: 12, borderRadius: 12 }}><div style={{ fontWeight: 900 }}>{likeCount.toLocaleString("id-ID")}</div><div style={{ fontSize: 11, color: "#9ca3af" }}>Like Ep {current}</div></div>
             </div>
