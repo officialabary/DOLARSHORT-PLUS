@@ -64,9 +64,15 @@ export default function Page() {
   const [adminPass, setAdminPass] = useState("");
   const [replyTo, setReplyTo] = useState<number | null>(null);
   const [replyText, setReplyText] = useState("");
+  const [isStuck, setIsStuck] = useState(false);
   const eps: number[] = [];
   for (let i = range[0]; i <= range[1]; i++) eps.push(i);
   const showToast = (t: string) => { setToast(t); setTimeout(() => setToast(""), 2200); };
+  useEffect(() => {
+    const onScroll = () => { setIsStuck(window.scrollY > 320); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const loadComments = async (ep: number) => {
     setLoadingCmt(true);
     try {
@@ -80,7 +86,7 @@ export default function Page() {
   const playEp = (n: number) => {
     if (!VIDEOS[n]) { alert("Ep " + n + " belum ada / Coming Soon"); return; }
     setCurrent(n); setShowComment(false); setShowSetting(false); window.open(AD_URL, "_blank");
-    setTimeout(() => { playerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); const v = videoRef.current; if (v) { v.playbackRate = speed; v.load(); v.play().catch(() => {}); } }, 300);
+    setTimeout(() => { window.scrollTo({ top: 0, behavior: "smooth" }); const v = videoRef.current; if (v) { v.playbackRate = speed; v.load(); v.play().catch(() => {}); } }, 300);
   };
   const spawnHearts = () => { const arr = Array.from({ length: 12 }, (_, i) => ({ id: Date.now() + i, x: 20 + Math.random() * 60, size: 18 + Math.random() * 26, delay: Math.random() * 0.4 })); setHearts(arr); setTimeout(() => setHearts([]), 1600); };
   const toggleLike = () => { const willLike = !liked[current]; setLiked(p => ({ ...p, [current]: willLike })); if (willLike) spawnHearts(); showToast(willLike ? "❤️ Kamu suka Ep " + current : "Like dibatalin"); };
@@ -125,7 +131,7 @@ export default function Page() {
   return (
     <div style={{ minHeight: "100vh", backgroundColor: "#070412", color: "#fff", backgroundImage: "url('/bg.jpg')", backgroundSize: "cover", backgroundPosition: "center top", paddingBottom: 90 }}>
       <style>{`@keyframes flyHeart { 0%{ transform: translateY(0) scale(0.6) rotate(-10deg); opacity:0 } 15%{ opacity:1 } 100%{ transform: translateY(-320px) scale(1.2) rotate(15deg); opacity:0 } }`}</style>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 16px 6px" }}>
+      <div style={{ position: "sticky", top: 0, zIndex: 200, background: "rgba(7,4,18,.96)", backdropFilter: "blur(8px)", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px 8px", borderBottom: "1px solid rgba(255,255,255,.08)" }}>
         <div style={{ fontWeight: 900, fontSize: 19, color: "#38bdf8" }}>▶ AZKAFAR<span style={{ color: "#ec4899" }}>.TV</span></div>
         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <a href={TIKTOK_URL} target="_blank" style={{ display: "flex", alignItems: "center", gap: 5, background: "#000", border: "1px solid #25F4EE", padding: "7px 10px", borderRadius: 999, fontSize: 12, fontWeight: 800, color: "#fff", textDecoration: "none" }}>
@@ -137,45 +143,62 @@ export default function Page() {
           <span style={{ display: "inline-block", background: "linear-gradient(90deg,#7c3aed,#ec4899)", padding: "7px 10px", borderRadius: 999, fontSize: 11, fontWeight: 800 }}>✓ GRATIS</span>
         </div>
       </div>
-      <div style={{ margin: "0 14px", background: "rgba(15,10,35,.92)", border: "1px solid rgba(255,255,255,.12)", borderRadius: 22, padding: "8px 14px 14px" }}>
-        <div ref={playerRef} style={{ marginTop: 2, background: "#000", borderRadius: 12, overflow: "hidden", maxWidth: 420, marginLeft: "auto", marginRight: "auto", position: "relative" }}>
-          <video key={current} ref={videoRef} controls playsInline preload="auto" poster="/thumb.jpg" onDoubleClick={spawnHearts} style={{ width: "100%", display: "block", aspectRatio: "9/16", height: "auto", background: "#000", objectFit: "contain" }} src={VIDEOS[current]} />
+
+      {/* STICKY VIDEO PLAYER - Nempel di atas pas scroll */}
+      <div ref={playerRef} style={{ position: "sticky", top: 52, zIndex: 150, background: "#070412", padding: "10px 14px 10px", borderBottom: "1px solid rgba(255,255,255,.1)" }}>
+        <div style={{ background: "#000", borderRadius: 12, overflow: "hidden", maxWidth: isStuck ? 300 : 420, marginLeft: "auto", marginRight: "auto", position: "relative", transition: "max-width .3s ease", boxShadow: "0 10px 30px rgba(0,0,0,.5)" }}>
+          <video key={current} ref={videoRef} controls playsInline preload="auto" poster="/thumb.jpg" onDoubleClick={spawnHearts} style={{ width: "100%", display: "block", aspectRatio: isStuck ? "16/9" : "9/16", height: "auto", maxHeight: isStuck ? 170 : "none", background: "#000", objectFit: "contain", transition: "all .3s ease" }} src={VIDEOS[current]} />
           {hearts.map(h => (
             <div key={h.id} style={{ position: "absolute", left: h.x + "%", bottom: 90, fontSize: h.size, zIndex: 30, pointerEvents: "none", animation: `flyHeart 1.4s ease-out ${h.delay}s forwards` }}>❤️</div>
           ))}
-          <div style={{ position: "absolute", right: 10, bottom: 70, display: "flex", flexDirection: "column", gap: 16, alignItems: "center", zIndex: 10 }}>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", position: "relative" }}>
-              <div onClick={toggleFollow} style={{ width: 48, height: 48, borderRadius: "50%", overflow: "hidden", border: followed ? "2px solid #4ade80" : "2px solid #fff", cursor: "pointer" }}>
-                <img src="/thumb.jpg" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          {!isStuck && (
+            <>
+              <div style={{ position: "absolute", right: 10, bottom: 70, display: "flex", flexDirection: "column", gap: 16, alignItems: "center", zIndex: 10 }}>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", position: "relative" }}>
+                  <div onClick={toggleFollow} style={{ width: 48, height: 48, borderRadius: "50%", overflow: "hidden", border: followed ? "2px solid #4ade80" : "2px solid #fff", cursor: "pointer" }}>
+                    <img src="/thumb.jpg" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  </div>
+                  <div onClick={toggleFollow} style={{ marginTop: -12, width: 20, height: 20, borderRadius: "50%", background: followed ? "#4ade80" : "#fe2c55", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 900, cursor: "pointer", border: "2px solid #000", lineHeight: 1 }}>{followed ? "✓" : "+"}</div>
+                  <span style={{ fontSize: 10, marginTop: 2, fontWeight: 700 }}>{followed ? "Followed" : "Follow"}</span>
+                </div>
+                <div onClick={toggleLike} style={{ display: "flex", flexDirection: "column", alignItems: "center", cursor: "pointer" }}>
+                  <div style={{ fontSize: 32, color: liked[current] ? "#fe2c55" : "#fff", textShadow: "0 0 8px rgba(0,0,0,.6)" }}>{liked[current] ? "❤️" : "🤍"}</div>
+                  <span style={{ fontSize: 12, fontWeight: 700 }}>{likeCount.toLocaleString("id-ID")}</span>
+                </div>
+                <div onClick={() => { setShowComment(!showComment); loadComments(current); }} style={{ display: "flex", flexDirection: "column", alignItems: "center", cursor: "pointer" }}>
+                  <div style={{ fontSize: 30 }}>💬</div>
+                  <span style={{ fontSize: 12, fontWeight: 700 }}>{commentCount}</span>
+                </div>
+                <div onClick={toggleSave} style={{ display: "flex", flexDirection: "column", alignItems: "center", cursor: "pointer" }}>
+                  <div style={{ fontSize: 30, color: saved[current] ? "#facc15" : "#fff" }}>{saved[current] ? "🔖" : "📑"}</div>
+                  <span style={{ fontSize: 12, fontWeight: 700 }}>{saveCount.toLocaleString("id-ID")}</span>
+                </div>
+                <div onClick={doShare} style={{ display: "flex", flexDirection: "column", alignItems: "center", cursor: "pointer" }}>
+                  <div style={{ fontSize: 34, lineHeight: 1, color: "#fff", textShadow: "0 0 6px rgba(0,0,0,.7)", transform: "rotate(-8deg)" }}>➦</div>
+                  <span style={{ fontSize: 12, fontWeight: 700 }}>{shareCount}</span>
+                </div>
               </div>
-              <div onClick={toggleFollow} style={{ marginTop: -12, width: 20, height: 20, borderRadius: "50%", background: followed ? "#4ade80" : "#fe2c55", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 900, cursor: "pointer", border: "2px solid #000", lineHeight: 1 }}>{followed ? "✓" : "+"}</div>
-              <span style={{ fontSize: 10, marginTop: 2, fontWeight: 700 }}>{followed ? "Followed" : "Follow"}</span>
-            </div>
-            <div onClick={toggleLike} style={{ display: "flex", flexDirection: "column", alignItems: "center", cursor: "pointer" }}>
-              <div style={{ fontSize: 32, color: liked[current] ? "#fe2c55" : "#fff", textShadow: "0 0 8px rgba(0,0,0,.6)" }}>{liked[current] ? "❤️" : "🤍"}</div>
-              <span style={{ fontSize: 12, fontWeight: 700 }}>{likeCount.toLocaleString("id-ID")}</span>
-            </div>
-            <div onClick={() => { setShowComment(!showComment); loadComments(current); }} style={{ display: "flex", flexDirection: "column", alignItems: "center", cursor: "pointer" }}>
-              <div style={{ fontSize: 30 }}>💬</div>
-              <span style={{ fontSize: 12, fontWeight: 700 }}>{commentCount}</span>
-            </div>
-            <div onClick={toggleSave} style={{ display: "flex", flexDirection: "column", alignItems: "center", cursor: "pointer" }}>
-              <div style={{ fontSize: 30, color: saved[current] ? "#facc15" : "#fff" }}>{saved[current] ? "🔖" : "📑"}</div>
-              <span style={{ fontSize: 12, fontWeight: 700 }}>{saveCount.toLocaleString("id-ID")}</span>
-            </div>
-            <div onClick={doShare} style={{ display: "flex", flexDirection: "column", alignItems: "center", cursor: "pointer" }}>
-              <div style={{ fontSize: 34, lineHeight: 1, color: "#fff", textShadow: "0 0 6px rgba(0,0,0,.7)", transform: "rotate(-8deg)" }}>➦</div>
-              <span style={{ fontSize: 12, fontWeight: 700 }}>{shareCount}</span>
-            </div>
-          </div>
-          <div style={{ position: "absolute", left: 10, bottom: 70, right: 70, zIndex: 9, pointerEvents: "none" }}>
-            <div style={{ fontWeight: 800, fontSize: 15 }}>@azkafar.tv</div>
-            <div style={{ fontSize: 12, opacity: 0.9, marginTop: 2 }}>DI HINA MANTAN DI BALAS TAKDIR - Ep {current} 🔥 #dramashort #fyp</div>
-          </div>
-          <div onClick={() => setShowSetting(!showSetting)} style={{ padding: "10px 12px", fontSize: 14, textAlign: "center", cursor: "pointer" }}>🎬 Lagi muter: <b>Ep {current}</b> • 18 Episode • ⚙️ Kualitas</div>
+              <div style={{ position: "absolute", left: 10, bottom: 70, right: 70, zIndex: 9, pointerEvents: "none" }}>
+                <div style={{ fontWeight: 800, fontSize: 15 }}>@azkafar.tv</div>
+                <div style={{ fontSize: 12, opacity: 0.9, marginTop: 2 }}>DI HINA MANTAN DI BALAS TAKDIR - Ep {current} 🔥 #dramashort #fyp</div>
+              </div>
+            </>
+          )}
+          <div onClick={() => setShowSetting(!showSetting)} style={{ padding: "10px 12px", fontSize: 14, textAlign: "center", cursor: "pointer", background: "#000" }}>🎬 Lagi muter: <b>Ep {current}</b> • 18 Episode • ⚙️ Kualitas {isStuck ? "• ⬆️ Klik Ep di bawah" : ""}</div>
         </div>
+        {isStuck && (
+          <div style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 8 }}>
+            <button onClick={toggleLike} style={{ padding: "7px 14px", borderRadius: 999, border: "none", background: liked[current] ? "#fe2c55" : "#2a2340", color: "#fff", fontWeight: 800, fontSize: 12 }}>{liked[current] ? "❤️" : "🤍"} {likeCount.toLocaleString("id-ID")}</button>
+            <button onClick={() => { setShowComment(true); loadComments(current); window.scrollTo({ top: 0, behavior: "smooth" }); }} style={{ padding: "7px 14px", borderRadius: 999, border: "none", background: "#2a2340", color: "#fff", fontWeight: 800, fontSize: 12 }}>💬 {commentCount}</button>
+            <button onClick={doShare} style={{ padding: "7px 14px", borderRadius: 999, border: "none", background: "#2a2340", color: "#fff", fontWeight: 800, fontSize: 12 }}>➦ {shareCount}</button>
+            <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} style={{ padding: "7px 14px", borderRadius: 999, border: "none", background: "linear-gradient(90deg,#7c3aed,#ec4899)", color: "#fff", fontWeight: 800, fontSize: 12 }}>⬆️ Full</button>
+          </div>
+        )}
+      </div>
+
+      <div style={{ margin: "12px 14px 0", background: "rgba(15,10,35,.92)", border: "1px solid rgba(255,255,255,.12)", borderRadius: 22, padding: "8px 14px 14px" }}>
         {showSetting && (
-          <div style={{ marginTop: 12, background: "#0f0a25", border: "1px solid rgba(255,255,255,.15)", borderRadius: 14, padding: 14 }}>
+          <div style={{ marginTop: 8, background: "#0f0a25", border: "1px solid rgba(255,255,255,.15)", borderRadius: 14, padding: 14 }}>
             <div style={{ fontWeight: 900, fontSize: 16, marginBottom: 4 }}>Kualitas</div>
             <div style={{ fontSize: 12, color: "#a78bfa", marginBottom: 12 }}>Otomatis | Menyesuaikan sendiri</div>
             <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>⏩ Kecepatan Pemutaran</div>
