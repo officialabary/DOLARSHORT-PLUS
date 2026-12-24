@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Script from "next/script";
+import AdScript from "./components/AdScript";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,9 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="id">
       <body>
         {children}
-        <Script id="monetag-popunder" strategy="afterInteractive">
-          {`(function(s){s.dataset.zone='12561335',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))`}
-        </Script>
+        <AdScript />
       </body>
     </html>
   );
