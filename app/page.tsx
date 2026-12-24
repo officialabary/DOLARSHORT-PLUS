@@ -20,7 +20,6 @@ export default function Page() {
         <span style={{display:'inline-block',background:'linear-gradient(90deg,#7c3aed,#ec4899)',padding:'7px 13px',borderRadius:999,fontSize:12,fontWeight:800}}>✓ SERBA GRATIS</span>
         <h1 style={{fontSize:32,lineHeight:1.15,margin:'14px 0'}}>Gratis semua episode,<br/>tanpa bayar</h1>
 
-        {/* DRAMA UTAMA - KLIK LANGSUNG KE HALAMAN BARU */}
         <a href="/dihina-mantan" style={{textDecoration:'none',color:'#fff',display:'block'}}>
           <div style={{display:'flex',gap:12,background:'rgba(0,0,0,.35)',border:'1px solid rgba(255,255,255,.12)',borderRadius:16,padding:12,alignItems:'center'}}>
             <div style={{flex:1,minWidth:0}}>
