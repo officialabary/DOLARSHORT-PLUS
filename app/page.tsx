@@ -1,10 +1,15 @@
 "use client";
+import Head from "next/head";
 import { useState } from "react";
 
 export default function Page() {
   const [current] = useState(61);
 
   return (
+    <>
+    <Head>
+      <meta name="monetag" content="de11e30d56182400595550a1a58214a0" />
+    </Head>
     <div style={{minHeight:'100vh',backgroundColor:'#070412',color:'#fff',backgroundImage:"url('/bg.jpg')",backgroundSize:'cover',backgroundPosition:'center top',backgroundRepeat:'no-repeat',paddingBottom:90}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'18px 16px'}}>
         <div style={{fontWeight:900,fontSize:19,color:'#38bdf8',letterSpacing:.5}}>▶ AZKAFAR<span style={{color:'#ec4899'}}>.TV</span></div>
@@ -58,5 +63,6 @@ export default function Page() {
         <div style={{textAlign:'center',fontSize:11,color:'#9ca3af'}}>⬇️<br/>Unduhan</div>
       </div>
     </div>
+    </>
   );
 }
