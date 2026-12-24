@@ -1,15 +1,10 @@
 "use client";
-import Head from "next/head";
 import { useState } from "react";
 
 export default function Page() {
   const [current] = useState(61);
 
   return (
-    <>
-    <Head>
-      <meta name="monetag" content="de11e30d56182400595550a1a58214a0" />
-    </Head>
     <div style={{minHeight:'100vh',backgroundColor:'#070412',color:'#fff',backgroundImage:"url('/bg.jpg')",backgroundSize:'cover',backgroundPosition:'center top',backgroundRepeat:'no-repeat',paddingBottom:90}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'18px 16px'}}>
         <div style={{fontWeight:900,fontSize:19,color:'#38bdf8',letterSpacing:.5}}>▶ AZKAFAR<span style={{color:'#ec4899'}}>.TV</span></div>
@@ -20,6 +15,7 @@ export default function Page() {
         <span style={{display:'inline-block',background:'linear-gradient(90deg,#7c3aed,#ec4899)',padding:'7px 13px',borderRadius:999,fontSize:12,fontWeight:800}}>✓ SERBA GRATIS</span>
         <h1 style={{fontSize:32,lineHeight:1.15,margin:'14px 0'}}>Gratis semua episode,<br/>tanpa bayar</h1>
 
+        {/* DRAMA UTAMA - KLIK LANGSUNG KE HALAMAN BARU */}
         <a href="/dihina-mantan" style={{textDecoration:'none',color:'#fff',display:'block'}}>
           <div style={{display:'flex',gap:12,background:'rgba(0,0,0,.35)',border:'1px solid rgba(255,255,255,.12)',borderRadius:16,padding:12,alignItems:'center'}}>
             <div style={{flex:1,minWidth:0}}>
@@ -62,6 +58,5 @@ export default function Page() {
         <div style={{textAlign:'center',fontSize:11,color:'#9ca3af'}}>⬇️<br/>Unduhan</div>
       </div>
     </div>
-    </>
   );
 }
