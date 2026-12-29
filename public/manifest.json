@@ -1,24 +1,23 @@
 {
-  "name": "AZKAFAR.TV",
+  "name": "AZKAFAR.TV - TV Dramas",
   "short_name": "AZKAFAR.TV",
-  "description": "Nonton Drama Pendek - AZKAFAR.TV",
-  "start_url": "/admin",
+  "description": "Nonton Drama Pendek Gratis - AZKAFAR.TV",
+  "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a12",
-  "theme_color": "#0a0a12",
-  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
-      "src": "/bg.jpg",
-      "sizes": "192x192",
+      "src": "/icon-512.jpg",
+      "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "/bg.jpg",
+      "src": "/icon-512.jpg",
       "sizes": "512x512",
       "type": "image/jpeg",
-      "purpose": "any"
+      "purpose": "maskable"
     }
   ]
 }
