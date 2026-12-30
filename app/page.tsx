@@ -180,13 +180,27 @@ export default function Page() {
             {admUploading && <p>{admUploading}</p>}
           </div>
           <h3 style={{ marginTop: 24 }}>Daftar Video ({sortedVids.length})</h3>
-          {sortedVids.map(v => (
-            <div key={v.id} style={{ display: "flex", gap: 10, alignItems: "center", background: "#140b2e", padding: 10, borderRadius: 12, marginTop: 8 }}>
-              <span style={{ flex: 1, fontSize: 13 }}>Ep {noEp(v.episode)} - {bersihJudul(v.title)}</span>
-              <button onClick={() => editVideo(v)} style={{ background: "#2a1a4a", color: "#fff", border: 0, padding: "6px 10px", borderRadius: 8 }}>Edit</button>
-              <button onClick={() => hapusVideo(v.id || 0)} style={{ background: "#ff2a5a", color: "#fff", border: 0, padding: "6px 10px", borderRadius: 8 }}>Hapus</button>
-            </div>
-          ))}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10, marginTop: 12 }}>
+            {sortedVids.map(v => (
+              <div key={v.id} style={{ background: "#140b2e", borderRadius: 14, overflow: "hidden", border: "1px solid #2a1a4a" }}>
+                <div onClick={() => editVideo(v)} style={{ position: "relative", width: "100%", aspectRatio: "9/16", background: "#000", cursor: "pointer" }}>
+                  {v.thumbnail_url ? (
+                    <img src={v.thumbnail_url} alt={v.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                  ) : (
+                    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#888", fontSize: 12 }}>No Thumbnail</div>
+                  )}
+                  <span style={{ position: "absolute", top: 8, left: 8, background: "rgba(0,0,0,0.7)", color: "#fff", fontSize: 11, padding: "3px 8px", borderRadius: 8 }}>Ep {noEp(v.episode)}</span>
+                </div>
+                <div style={{ padding: 8 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{bersihJudul(v.title)}</div>
+                  <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+                    <button onClick={() => editVideo(v)} style={{ flex: 1, background: "#2a1a4a", color: "#fff", border: 0, padding: "6px 0", borderRadius: 8, fontSize: 12 }}>Edit</button>
+                    <button onClick={() => hapusVideo(v.id || 0)} style={{ flex: 1, background: "#ff2a5a", color: "#fff", border: 0, padding: "6px 0", borderRadius: 8, fontSize: 12 }}>Hapus</button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       ) : (
         <div>
