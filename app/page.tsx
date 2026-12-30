@@ -48,6 +48,10 @@ type Cmt = { id: number; user_name: string; text: string; likes: number; parent_
 type Vid = { id?: number; episode: any; title: string; video_url: string; thumbnail_url: string; drama: string; description?: string };
 type Misi = { id: string; icon: string; judul: string; desc: string; koin: number; done: boolean };
 const LED_STYLE = `@keyframes ledBlink { 0%,100%{ opacity:1; box-shadow:0 0 14px currentColor, 0 0 28px currentColor } 50%{ opacity:.75; box-shadow:0 0 4px currentColor, 0 0 10px currentColor } } @keyframes ledDot { 0%,100%{ transform:scale(1); opacity:1; box-shadow:0 0 10px currentColor, 0 0 20px currentColor } 50%{ transform:scale(1.4); opacity:.6; box-shadow:0 0 4px currentColor } } @keyframes tickerJalan { 0%{ transform: translateX(0) } 100%{ transform: translateX(-50%) } } @keyframes flyHeart { 0%{ transform: translateY(0) scale(0.6); opacity:0 } 15%{ opacity:1 } 100%{ transform: translateY(-320px) scale(1.2); opacity:0 } } @keyframes lockPulse { 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.05) } }`;
+const FALLBACK_VIDS: Vid[] = [
+  { id: 9991, episode: 1, title: JUDUL, video_url: VIDEO_BARU, thumbnail_url: "", drama: JUDUL },
+  { id: 9992, episode: 2, title: JUDUL, video_url: VIDEO_EP2, thumbnail_url: "", drama: JUDUL },
+];
 export default function Page() {
   const [view, setView] = useState<"home" | "player" | "admin">("home");
   const [current, setCurrent] = useState(1);
@@ -112,7 +116,7 @@ export default function Page() {
   useEffect(() => { localStorage.setItem("azka_koin", koin.toString()); localStorage.setItem("azka_misi", JSON.stringify(misiList)); }, [koin, misiList]);
   const klaimMisi = (id: string) => { const m = misiList.find(x => x.id === id); if (!m || m.done) return; setMisiList(p => p.map(x => x.id === id ? { ...x, done: true } : x)); setKoin(k => k + m.koin); showToast(`✅ +${m.koin} koin - ${m.judul}`); };
   const autoMisi = (id: string) => { const m = misiList.find(x => x.id === id); if (m && !m.done) { setMisiList(p => p.map(x => x.id === id ? { ...x, done: true } : x)); setKoin(k => k + m.koin); showToast(`✅ Misi selesai +${m.koin} koin!`); } };
-  const loadVids = async () => { try { const r = await fetch(`${SUPABASE_URL}/rest/v1/videos?order=episode.asc`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }); const d = await r.json(); if (Array.isArray(d)) setAdminVids([...d].sort((a, b) => noEp(a) - noEp(b))); } catch {} };
+  const loadVids = async () => { try { const r = await fetch(`${SUPABASE_URL}/rest/v1/videos?order=episode.asc`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }); const d = await r.json(); if (Array.isArray(d) && d.length > 0) setAdminVids([...d].sort((a, b) => noEp(a) - noEp(b))); } catch {} };
   useEffect(() => { loadVids(); }, []);
   const getAdmin = (ep: number) => adminVids.find(v => noEp(v) === noEp(ep));
   const curThumb = getAdmin(current)?.thumbnail_url || "";
@@ -120,7 +124,7 @@ export default function Page() {
   const curTitleRaw = getAdmin(current)?.title || JUDUL;
   const curTitle = `${labelEp(current)} - ${bersihJudul(curTitleRaw)}`;
   const curDesc = getAdmin(current)?.description || "";
-  const sortedVids = [...adminVids].sort((a, b) => noEp(a) - noEp(b));
+  const sortedVids = adminVids.length > 0 ? [...adminVids].sort((a, b) => noEp(a) - noEp(b)) : FALLBACK_VIDS;
   const maxEp = sortedVids.length > 0 ? Math.max(...sortedVids.map(v => noEp(v))) : 2;
   const nextEpNum = noEp(current) + 1;
   const hasNext = nextEpNum <= maxEp;
