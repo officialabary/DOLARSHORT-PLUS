@@ -160,8 +160,6 @@ export default function Page() {
   const simpanAdmin = async () => { const epBersih = noEp(admEp); if (!admTitle.trim() || (!admVideo.trim() && !admVideoFile)) { showToast("❌ Judul + Video wajib diisi!"); return; } if (!admThumb.trim() && !admThumbFile) { showToast("❌ Thumbnail wajib diisi!"); return; } setAdmLoading(true); try { let fv = admVideo.trim(); let ft = admThumb.trim(); if (admVideoFile) fv = await uploadFile(admVideoFile, "videos"); if (admThumbFile) ft = await uploadFile(admThumbFile, "thumbnails"); const payload = { episode: epBersih, title: admTitle.trim(), video_url: fv, thumbnail_url: ft, drama: admDrama.trim() || JUDUL, description: admDesc.trim() }; let res; if (admEditId) { res = await fetch(`${SUPABASE_URL}/rest/v1/videos?id=eq.${admEditId}`, { method: "PATCH", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(payload) }); } else { res = await fetch(`${SUPABASE_URL}/rest/v1/videos`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(payload) }); } if (!res.ok) throw new Error(await res.text()); showToast(admEditId ? "✅ Berhasil di-update!" : "✅ Video ditambah! Langsung tayang!"); setAdmTitle(JUDUL); setAdmVideo(""); setAdmThumb(""); setAdmDesc(""); setAdmVideoFile(null); setAdmThumbFile(null); setAdmEditId(null); setAdmEp(epBersih + 1); loadVids(); } catch (e: any) { showToast("❌ Gagal: " + e.message); } setAdmLoading(false); };
   const hapusVideo = async (id: number) => { if (!confirm("Hapus video ini?")) return; await fetch(`${SUPABASE_URL}/rest/v1/videos?id=eq.${id}`, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }); showToast("🗑️ Video dihapus"); loadVids(); };
   const editVideo = (v: Vid) => { setAdmEditId(v.id || null); setAdmEp(noEp(v.episode)); setAdmTitle(v.title); setAdmVideo(v.video_url); setAdmThumb(v.thumbnail_url); setAdmDrama(v.drama); setAdmDesc(v.description || ""); window.scrollTo({ top: 0 }); showToast("✏️ Edit Ep " + noEp(v.episode)); };
-
-  // ======== TAMPILAN - YANG LAIN SAMA PERSIS, CUMA BLOK BAWAH INI YANG DIREVISI ========
   return (
     <div style={{ background: "#0a0618", color: "#fff", minHeight: "100vh", paddingBottom: 80, fontFamily: "system-ui" }}>
       <style>{LED_STYLE}</style>
@@ -199,23 +197,19 @@ export default function Page() {
           <div style={{ overflow: "hidden", whiteSpace: "nowrap", background: "#ff2a5a", padding: "6px 0" }}>
             <div style={{ display: "inline-block", animation: "tickerJalan 20s linear infinite" }}>{TICKER_TEXT}{TICKER_TEXT}</div>
           </div>
-
-          {/* PILIH EPISODE - TIDAK DIUBAH */}
           <h2 style={{ padding: "20px 14px 10px", margin: 0 }}>Pilih Episode</h2>
           <div style={{ display: "flex", gap: 12, overflowX: "auto", padding: "10px 14px" }}>
             {sortedVids.slice(0, 10).map((v: any) => {
               const n = noEp(v);
               const c = getLed(n);
               return (
-                <button key={v.id} onClick={() => playEp(n)} style={{ minWidth: 140, textAlign: "left", background: c === n ? "#ff2a5a" : "#1a0b33", color: "#fff", border: "1px solid #2a1a4a", borderRadius: 14, padding: "10px 12px", cursor: "pointer" }}>
+                <button key={v.id} onClick={() => playEp(n)} style={{ minWidth: 140, textAlign: "left", background: n === current ? "#ff2a5a" : "#1a0b33", color: "#fff", border: "1px solid #2a1a4a", borderRadius: 14, padding: "10px 12px", cursor: "pointer" }}>
                   <div style={{ fontSize: 12, opacity: 0.8 }}>Episode {n}</div>
                   <div style={{ fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{v.title}</div>
                 </button>
               );
             })}
           </div>
-
-          {/* === INI SATU-SATUNYA YANG DIREVISI: Continue Watching -> Semua Video 9:16 === */}
           <h2 style={{ padding: "20px 14px 10px", margin: 0 }}>Semua Video</h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10, padding: "0 14px 20px" }}>
             {sortedVids.map((v: any) => {
@@ -239,8 +233,6 @@ export default function Page() {
               );
             })}
           </div>
-          {/* === AKHIR REVISI === */}
-
           <a href={JASA_URL} target="_blank" style={{ display: "block", margin: "0 14px 20px", background: "#1a0b33", padding: 14, borderRadius: 14, color: "#fff", textDecoration: "none", textAlign: "center" }}>Jasa Buat Drama? Klik Disini</a>
           <div style={{ padding: "0 14px", textAlign: "center", color: "#888", fontSize: 12 }}>© AZKAFAR.TV - {JUDUL}</div>
         </div>
