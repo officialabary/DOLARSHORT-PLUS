@@ -11,11 +11,12 @@ const VIDEO_BARU = "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/p
 const VIDEOS: Record<number, string> = { 1: VIDEO_BARU };
 const AVATAR = "/logo-azkafar.jpg";
 const AVATAR_FALLBACK = "/icon-512.jpg";
-// === SISTEM KOIN AMAN - BIAR GAK RUGI ===
-const KOIN_PER_RUPIAH = 10; // 10 koin = Rp 1 -> 10.000 koin = Rp 1.000
-const MIN_TARIK_KOIN = 100000; // Minimal 100rb koin = Rp 10.000 baru bisa klaim
+const KOIN_PER_RUPIAH = 10;
+const MIN_TARIK_KOIN = 100000;
 const hitungSaldo = (k: number) => Math.floor(k / KOIN_PER_RUPIAH);
 const formatRp = (n: number) => "Rp " + n.toLocaleString("id-ID");
+// === TULISAN JALAN - IKLAN SOSMED ===
+const TICKER_TEXT = "📢 FOLLOW AZKAFAR.TV  •  Facebook: Azkafartv  •  TikTok: @azkafartv  •  YouTube: @azkafartv  •  Instagram: @azkafartv  •  FOLLOW SEMUA BIAR GAK KETINGGALAN DRAMA BARU  •  ";
 const LED_COLORS = ["#ff0080", "#00e5ff", "#ffe600", "#00ff6a", "#a855f7", "#ff6a00", "#ff2d55", "#22ffcc", "#ffcc00", "#00ffaa", "#ff00ff", "#00b3ff", "#ff9900", "#7CFF00", "#ff3366", "#00ffff", "#ffdd00"];
 const getLed = (n: number) => LED_COLORS[(n - 1) % LED_COLORS.length];
 const BASE_LIKE: Record<number, number> = { 1: 1200000, 2: 850000, 3: 920000, 4: 640000, 5: 1100000, 6: 480000, 7: 730000, 8: 890000, 9: 1500000, 10: 670000, 11: 540000, 12: 980000, 13: 410000, 14: 760000, 15: 1300000, 16: 2100000, 17: 1750000 };
@@ -100,22 +101,31 @@ export default function Page() {
   const saldo = hitungSaldo(koin);
   const progressTarik = Math.min(100, Math.floor((koin / MIN_TARIK_KOIN) * 100));
 
+  const Ticker = () => (
+    <div style={{ overflow: "hidden", whiteSpace: "nowrap", background: "#000", borderBottom: "1.5px solid #ec4899", padding: "7px 0" }}>
+      <div style={{ display: "inline-block", animation: "tickerJalan 28s linear infinite", fontSize: 12, fontWeight: 800, color: "#fff", textShadow: "0 0 8px #ec4899" }}>
+        <span style={{ paddingRight: 40 }}>{TICKER_TEXT}</span><span style={{ paddingRight: 40 }}>{TICKER_TEXT}</span>
+      </div>
+    </div>
+  );
+
   const MisiPanel = () => (
     <div style={{ background: "#fff", color: "#000", borderRadius: 20, padding: 16, width: "100%", maxWidth: 400, maxHeight: "85vh", overflowY: "auto" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><h3 style={{ margin: 0 }}>🎁 Misi Harian</h3><div onClick={() => setShowHadiah(false)} style={{ fontSize: 20, cursor: "pointer" }}>✕</div></div>
       <div style={{ display: "flex", gap: 12, marginTop: 12, background: "#fef3c7", padding: 12, borderRadius: 12 }}><div style={{ flex: 1 }}><div style={{ fontSize: 11, color: "#666" }}>Koin 🪙</div><div style={{ fontSize: 22, fontWeight: 900 }}>{koin.toLocaleString("id-ID")}</div></div><div style={{ flex: 1 }}><div style={{ fontSize: 11, color: "#666" }}>Saldo (Poin)</div><div style={{ fontSize: 22, fontWeight: 900 }}>{formatRp(saldo)}</div><div style={{ fontSize: 10, color: "#888" }}>10.000 koin = Rp 1.000</div></div></div>
-      <div style={{ marginTop: 12 }}><div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}><span>Menuju Tarik Tunai ({formatRp(10000)})</span><span style={{ fontWeight: 800 }}>{progressTarik}%</span></div><div style={{ height: 8, background: "#eee", borderRadius: 99, marginTop: 6 }}><div style={{ width: `${progressTarik}%`, height: "100%", background: "linear-gradient(90deg,#facc15,#f59e0b)", borderRadius: 99 }} /></div><div style={{ fontSize: 11, color: "#888", marginTop: 4 }}>Kurang {(MIN_TARIK_KOIN - koin > 0 ? (MIN_TARIK_KOIN - koin).toLocaleString("id-ID") : 0)} koin lagi</div></div>
+      <div style={{ marginTop: 12 }}><div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}><span>Menuju Tarik Tunai ({formatRp(10000)})</span><span style={{ fontWeight: 800 }}>{progressTarik}%</span></div><div style={{ height: 8, background: "#eee", borderRadius: 99, marginTop: 6 }}><div style={{ width: `${progressTarik}%`, height: "100%", background: "linear-gradient(90deg,#facc15,#f59e0b)", borderRadius: 99 }} /></div></div>
       <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 10 }}>{misiList.map(m => (<div key={m.id} style={{ display: "flex", alignItems: "center", gap: 10, background: m.done ? "#f0fdf4" : "#f8f8f8", padding: 10, borderRadius: 12, border: m.done ? "1px solid #22c55e" : "1px solid #eee" }}><div style={{ fontSize: 26 }}>{m.icon}</div><div style={{ flex: 1 }}><div style={{ fontWeight: 800, fontSize: 13 }}>{m.judul}</div><div style={{ fontSize: 11, color: "#666" }}>{m.desc} • +{m.koin} koin</div></div>{m.done ? <div style={{ background: "#22c55e", color: "#fff", padding: "6px 12px", borderRadius: 999, fontSize: 11, fontWeight: 800 }}>✓ Selesai</div> : <button onClick={() => { if (m.id === "checkin") doCheckin(); else if (m.id === "nonton") playEp(1); else showToast("Lakukan dulu: " + m.judul); }} style={{ background: "#facc15", border: 0, padding: "8px 12px", borderRadius: 999, fontWeight: 800, fontSize: 12 }}>Kerjakan</button>}</div>))}</div>
       <button onClick={() => setShowTarik(true)} style={{ width: "100%", marginTop: 14, padding: 13, borderRadius: 999, background: koin >= MIN_TARIK_KOIN ? "#22c55e" : "#ddd", color: koin >= MIN_TARIK_KOIN ? "#fff" : "#888", border: 0, fontWeight: 900 }}>{koin >= MIN_TARIK_KOIN ? "💰 Klaim Tarik Tunai Rp 10.000" : `🔒 Tarik Tunai - Butuh ${MIN_TARIK_KOIN.toLocaleString("id-ID")} Koin`}</button>
-      <div style={{ fontSize: 11, color: "#888", marginTop: 10, lineHeight: 1.5 }}>⚠️ <b>Penting:</b> Koin adalah poin apresiasi, bukan gaji. Penarikan TIDAK otomatis. Setelah klaim, Admin akan verifikasi manual maks 1x24 jam. <b>JANGAN pernah kirim nomor DANA / OTP / password ke siapapun yang ngaku Admin.</b> Admin asli hanya verifikasi lewat aplikasi ini.</div>
-      {showTarik && (<div style={{ marginTop: 12, background: "#f0fdf4", border: "1.5px solid #22c55e", padding: 12, borderRadius: 12 }}><div style={{ fontWeight: 900 }}>✅ Pengajuan Terkirim!</div><div style={{ fontSize: 12, marginTop: 4 }}>Koin kamu: {koin.toLocaleString("id-ID")} • Saldo: {formatRp(saldo)}<br />Admin akan cek misi kamu. Jika valid, hadiah dikirim setelah verifikasi. Simpan screenshot ini sebagai bukti.</div><div style={{ fontSize: 11, color: "#666", marginTop: 6 }}>Kode Klaim: AZKA-{koin}-{new Date().getDate()}{new Date().getMonth() + 1}</div><button onClick={() => setShowTarik(false)} style={{ marginTop: 8, width: "100%", padding: 10, borderRadius: 999, background: "#22c55e", color: "#fff", border: 0, fontWeight: 800 }}>Tutup</button></div>)}
+      <div style={{ fontSize: 11, color: "#888", marginTop: 10, lineHeight: 1.5 }}>⚠️ Koin adalah poin apresiasi, bukan gaji. Penarikan TIDAK otomatis. Admin verifikasi manual. JANGAN kirim nomor DANA / OTP ke siapapun yang ngaku Admin.</div>
+      {showTarik && (<div style={{ marginTop: 12, background: "#f0fdf4", border: "1.5px solid #22c55e", padding: 12, borderRadius: 12 }}><div style={{ fontWeight: 900 }}>✅ Pengajuan Terkirim!</div><div style={{ fontSize: 12, marginTop: 4 }}>Kode Klaim: AZKA-{koin}-{new Date().getDate()}{new Date().getMonth() + 1}</div><button onClick={() => setShowTarik(false)} style={{ marginTop: 8, width: "100%", padding: 10, borderRadius: 999, background: "#22c55e", color: "#fff", border: 0, fontWeight: 800 }}>Tutup</button></div>)}
     </div>
   );
 
   if (view === "home") {
     return (
       <div style={{ background: "#05010f", color: "#fff", minHeight: "100vh", paddingBottom: 110, fontFamily: "sans-serif" }}>
-        <style>{`@keyframes ledBlink { 0%,100%{ opacity:1; box-shadow:0 0 12px currentColor, 0 0 25px currentColor } 50%{ opacity:0.7; box-shadow:0 0 4px currentColor } }`}</style>
+        <style>{`@keyframes ledBlink { 0%,100%{ opacity:1; box-shadow:0 0 12px currentColor, 0 0 25px currentColor } 50%{ opacity:0.7; box-shadow:0 0 4px currentColor } } @keyframes tickerJalan { 0%{ transform: translateX(0) } 100%{ transform: translateX(-50%) } }`}</style>
+        <Ticker />
         <div style={{ textAlign: "center", padding: "18px 14px 6px" }}><img src={AVATAR} onError={(e)=>{ (e.target as any).src = AVATAR_FALLBACK }} style={{ width: 90, height: 90, borderRadius: 20, objectFit: "cover", boxShadow: "0 0 20px #ec4899" }} /><div style={{ fontSize: 32, fontWeight: 900, marginTop: 6 }}>AZKAFAR.TV</div><div style={{ color: "#22d3ee", letterSpacing: 6, fontSize: 14, fontWeight: 700 }}>DRAMA SHORTS</div></div>
         <div style={{ margin: 14, display: "flex", alignItems: "center", background: "#120a2a", border: "1.5px solid #7c3aed", borderRadius: 999, padding: "12px 16px", gap: 10 }}><span>🔍</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search drama..." style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#fff" }} /><span>☰</span></div>
         <div onClick={() => setShowHadiah(true)} style={{ margin: "0 14px", background: "linear-gradient(90deg,#facc15,#f59e0b)", borderRadius: 14, padding: "12px 14px", display: "flex", justifyContent: "space-between", color: "#000", cursor: "pointer" }}><div><div style={{ fontSize: 11, fontWeight: 700 }}>Koin 🪙</div><div style={{ fontSize: 20, fontWeight: 900 }}>{koin.toLocaleString("id-ID")}</div></div><div><div style={{ fontSize: 11 }}>Saldo (Poin)</div><div style={{ fontSize: 18, fontWeight: 900 }}>{formatRp(saldo)}</div></div><div style={{ background: "#fff", padding: "6px 10px", borderRadius: 999, fontSize: 11, fontWeight: 900 }}>🎁 Misi Harian</div></div>
@@ -136,8 +146,9 @@ export default function Page() {
 
   return (
     <div style={{ minHeight: "100vh", background: "#070412", color: "#fff", paddingBottom: 90 }}>
-      <style>{`@keyframes flyHeart { 0%{ transform: translateY(0) scale(0.6); opacity:0 } 15%{ opacity:1 } 100%{ transform: translateY(-320px) scale(1.2); opacity:0 } } @keyframes ledBlink { 0%,100%{ opacity:1; box-shadow:0 0 12px currentColor, 0 0 25px currentColor } 50%{ opacity:0.7; box-shadow:0 0 4px currentColor } }`}</style>
+      <style>{`@keyframes flyHeart { 0%{ transform: translateY(0) scale(0.6); opacity:0 } 15%{ opacity:1 } 100%{ transform: translateY(-320px) scale(1.2); opacity:0 } } @keyframes ledBlink { 0%,100%{ opacity:1; box-shadow:0 0 12px currentColor, 0 0 25px currentColor } 50%{ opacity:0.7; box-shadow:0 0 4px currentColor } } @keyframes tickerJalan { 0%{ transform: translateX(0) } 100%{ transform: translateX(-50%) } }`}</style>
       <div style={{ display: "flex", justifyContent: "space-between", padding: "14px 16px" }}><div onClick={goBeranda} style={{ fontWeight: 900, fontSize: 19, color: "#38bdf8", cursor: "pointer" }}>← AZKAFAR<span style={{ color: "#ec4899" }}>.TV</span></div><span style={{ background: "linear-gradient(90deg,#7c3aed,#ec4899)", padding: "7px 13px", borderRadius: 999, fontSize: 12, fontWeight: 800 }}>✓ SERBA GRATIS</span></div>
+      <Ticker />
       <div style={{ margin: "0 14px", background: "rgba(15,10,35,.92)", borderRadius: 22, padding: "8px 14px 14px" }}>
         <div ref={playerRef} style={{ background: "#000", borderRadius: 12, overflow: "hidden", maxWidth: 420, margin: "0 auto", position: "relative", border: `2px solid ${getLed(current)}`, boxShadow: `0 0 20px ${getLed(current)}` }}>
           <video key={current} ref={videoRef} controls playsInline preload="auto" poster={curThumb} onDoubleClick={spawnHearts} style={{ width: "100%", aspectRatio: "9/16", objectFit: "contain", background: "#000" }} src={curVideo} />
