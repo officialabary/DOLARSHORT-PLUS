@@ -1,7 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-const AD_ZONE = "12602790";
-const AD_URL = "https://al5sm.com/tag.min.js";
+const AD_URL = "https://asiafilm.org/4/bdbc5525d9985fb792fb7b3b7c6d2edf";
 const JASA_URL = "https://promptdrama-id.vercel.app/";
 const SUPABASE_URL = "https://yjmwhgbznwcancbihvia.supabase.co";
 const SUPABASE_KEY = "sb_publishable_5yhqIa-UQcJFuSCi4IvxSA_Lpxg2QZZ";
@@ -9,21 +8,45 @@ const JUDUL = "ADIK KANDUNGKU RACUN";
 const VIDEO_BARU = "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/ssstik.io_1798531207412.mp4";
 const VIDEO_EP2 = "https://yjmwhgbznwcancbihvia.supabase.co/storage/v1/object/public/videos/lv_0_20261228210120.mp4";
 const VIDEOS: Record<number, string> = { 1: VIDEO_BARU, 2: VIDEO_EP2 };
+const AVATAR = "/logo-azkafar.jpg";
+const AVATAR_FALLBACK = "/icon-512.jpg";
 const ADMIN_PASS = "AZKA123";
 const cekPass = (p: string) => p.trim().toUpperCase() === ADMIN_PASS;
+const KOIN_PER_RUPIAH = 10;
+const MIN_TARIK_KOIN = 100000;
+const hitungSaldo = (k: number) => Math.floor(k / KOIN_PER_RUPIAH);
+const formatRp = (n: number) => "Rp " + n.toLocaleString("id-ID");
 const TICKER_TEXT = "📢 FOLLOW AZKAFAR.TV  •  Facebook: Azkafartv  •  TikTok: @azkafartv  •  YouTube: @azkafartv  •  Instagram: @azkafartv  •  FOLLOW SEMUA BIAR GAK KETINGGALAN DRAMA BARU  •  ";
 const LINK_PENONTON = "https://dolarshort-plus.vercel.app/";
 const noEp = (v: any) => { const n = parseInt(String(v?.episode ?? v ?? "").replace(/[^0-9]/g, ""), 10); return isNaN(n) ? 0 : n; };
-const bersihJudul = (t: string) => { const c = String(t || "").replace(/^(ep|EP|Ep|episode|Episode)\s*\d+\s*[-–—:.]?\s*/i, "").trim(); const low = c.toLowerCase(); if (low.includes("hina") || low.includes("balas") || low.includes("takdir") || low.includes("udah") || low.includes("rumah") || low.includes("amira") || low.includes("dunia") || low === "drama baru" || low === "") return JUDUL; return c || JUDUL; };
+const bersihJudul = (t: string) => { const c = String(t || "").replace(/^(ep|EP|Ep|episode|Episode)\s*\d+\s*[-–—:.]?\s*/i, "").trim(); const low = c.toLowerCase(); if (low.includes("hina") || low.includes("balas") || low.includes("takdir") || low.includes("udah") || low.includes("rumah") || low === "drama baru" || low === "") return JUDUL; return c || JUDUL; };
 const labelEp = (ep: number) => `Ep ${noEp(ep)}`;
+const SEED_KOMEN: Record<number, { user: string; text: string; likes: number; time: string }[]> = {
+  1: [
+    { user: "@azkafar.tv", text: "🔥 Ep 1 Adik Kandungku Racun udah tayang! Menurut kalian endingnya bakal gimana? 👇", likes: 1240, time: "1j" },
+    { user: "@azkafar.tv", text: "Makasih udah nonton sampe habis 🙏 Kasih ⭐ + share ya!", likes: 890, time: "1j" },
+    { user: "@azkafar.tv", text: "Tim yang nonton sampe nangis mana suaranya? 😭 Komen 'MEWEK'!", likes: 756, time: "58mnt" },
+    { user: "@azkafar.tv", text: "Jangan lupa kerjain Misi Harian ya, kumpulin koinnya 🎁", likes: 642, time: "45mnt" },
+    { user: "@azkafar.tv", text: "Ep 2 udah ada! Klik Ep 2 di bawah ya ⬇️", likes: 980, time: "30mnt" },
+  ],
+  2: [
+    { user: "@azkafar.tv", text: "🔥 Ep 2 Adik Kandungku Racun BARU RILIS! Lebih seru dari Ep 1?", likes: 1120, time: "1j" },
+    { user: "@azkafar.tv", text: "Di Ep 2 ini adegan paling bikin kaget yang mana? 😱", likes: 840, time: "55mnt" },
+    { user: "@azkafar.tv", text: "Makasih yang udah support AZKAFAR.TV dari Ep 1 🙏 Share Ep 2 ini ya!", likes: 720, time: "40mnt" },
+    { user: "@azkafar.tv", text: "Kalo Ep 2 tembus rame, Ep 3 langsung gua kebut! Komen 'LANJUT'!", likes: 910, time: "20mnt" },
+  ],
+};
+const LED_COLORS = ["#ff0080", "#00e5ff", "#ffe600", "#00ff6a", "#a855f7", "#ff6a00", "#ff2d55", "#22ffcc", "#ffcc00", "#00ffaa", "#ff00ff", "#00b3ff", "#ff9900", "#7CFF00", "#ff3366", "#00ffff", "#ffdd00"];
+const getLed = (n: number) => LED_COLORS[(noEp(n) - 1 + LED_COLORS.length) % LED_COLORS.length];
+const BASE_LIKE: Record<number, number> = { 1: 1200000, 2: 850000, 3: 920000, 4: 640000, 5: 1100000, 6: 480000, 7: 730000, 8: 890000, 9: 1500000, 10: 670000, 11: 540000, 12: 980000, 13: 410000, 14: 760000, 15: 1300000, 16: 2100000, 17: 1750000 };
+const BASE_COMMENT: Record<number, number> = { 1: 18400, 2: 12100, 3: 15200, 4: 8900, 5: 21000, 6: 5400, 7: 9800, 8: 13400, 9: 25600, 10: 8700, 11: 6200, 12: 14800, 13: 4100, 14: 10200, 15: 19800, 16: 31200, 17: 27400 };
+const BASE_SAVE: Record<number, number> = { 1: 89000, 2: 62000, 3: 71000, 4: 43000, 5: 95000, 6: 31000, 7: 54000, 8: 68000, 9: 112000, 10: 48000, 11: 39000, 12: 74000, 13: 28000, 14: 56000, 15: 102000, 16: 145000, 17: 98000 };
+const BASE_SHARE: Record<number, number> = { 1: 12400, 2: 8900, 3: 10200, 4: 6700, 5: 15600, 6: 4200, 7: 7800, 8: 9100, 9: 18900, 10: 7100, 11: 5400, 12: 9800, 13: 3600, 14: 8200, 15: 13400, 16: 22100, 17: 15600 };
+const formatRame = (n: number) => { if (n >= 1000000) return (n / 1000000).toFixed(1).replace(".0", "") + "M"; if (n >= 1000) return (n / 1000).toFixed(1).replace(".0", "") + "K"; return n.toString(); };
 type Cmt = { id: number; user_name: string; text: string; likes: number; parent_id: number | null; created_at: string };
 type Vid = { id?: number; episode: any; title: string; video_url: string; thumbnail_url: string; drama: string; description?: string };
 type Misi = { id: string; icon: string; judul: string; desc: string; koin: number; done: boolean };
-const LED_STYLE = `@keyframes tickerJalan { 0%{ transform: translateX(0) } 100%{ transform: translateX(-50%) } }`;
-const FALLBACK_VIDS: Vid[] = [
-  { id: 9991, episode: 1, title: JUDUL, video_url: VIDEO_BARU, thumbnail_url: "", drama: JUDUL, description: "Ep 1 - ADIK KANDUNGKU RACUN" },
-  { id: 9992, episode: 2, title: JUDUL, video_url: VIDEO_EP2, thumbnail_url: "", drama: JUDUL, description: "Ep 2 - ADIK KANDUNGKU RACUN" },
-];
+const LED_STYLE = `@keyframes ledBlink { 0%,100%{ opacity:1; box-shadow:0 0 14px currentColor, 0 0 28px currentColor } 50%{ opacity:.75; box-shadow:0 0 4px currentColor, 0 0 10px currentColor } } @keyframes ledDot { 0%,100%{ transform:scale(1); opacity:1; box-shadow:0 0 10px currentColor, 0 0 20px currentColor } 50%{ transform:scale(1.4); opacity:.6; box-shadow:0 0 4px currentColor } } @keyframes tickerJalan { 0%{ transform: translateX(0) } 100%{ transform: translateX(-50%) } } @keyframes flyHeart { 0%{ transform: translateY(0) scale(0.6); opacity:0 } 15%{ opacity:1 } 100%{ transform: translateY(-320px) scale(1.2); opacity:0 } } @keyframes lockPulse { 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.05) } }`;
 export default function Page() {
   const [view, setView] = useState<"home" | "player" | "admin">("home");
   const [current, setCurrent] = useState(1);
@@ -35,14 +58,29 @@ export default function Page() {
   const [showComment, setShowComment] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [toast, setToast] = useState("");
+  const [speed, setSpeed] = useState(1);
+  const [res, setRes] = useState("720P HD");
+  const [showSetting, setShowSetting] = useState(false);
+  const [hearts, setHearts] = useState<{ id: number; x: number; size: number; delay: number }[]>([]);
+  const [showProfile, setShowProfile] = useState(false);
   const [showAdminGate, setShowAdminGate] = useState(false);
   const [adminGatePass, setAdminGatePass] = useState("");
   const [adminError, setAdminError] = useState("");
+  const [showPass, setShowPass] = useState(false);
   const [likedComments, setLikedComments] = useState<Record<number, boolean>>({});
   const [dbComments, setDbComments] = useState<Cmt[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [showAdminLogin, setShowAdminLogin] = useState(false);
+  const [adminPass, setAdminPass] = useState("");
+  const [replyTo, setReplyTo] = useState<number | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [search, setSearch] = useState("");
+  const [showHadiah, setShowHadiah] = useState(false);
   const [koin, setKoin] = useState(0);
+  const [checkin, setCheckin] = useState(false);
   const [adminVids, setAdminVids] = useState<Vid[]>([]);
+  const [showShare, setShowShare] = useState(false);
+  const [tidakTertarik, setTidakTertarik] = useState(false);
   const [showAdLock, setShowAdLock] = useState(false);
   const [adUnlocked, setAdUnlocked] = useState(false);
   const [countdown, setCountdown] = useState(3);
@@ -55,6 +93,7 @@ export default function Page() {
     { id: "bintang", icon: "⭐", judul: "Kasih Bintang", desc: "Simpan 1 video", koin: 100, done: false },
     { id: "follow", icon: "➕", judul: "Follow AZKAFAR.TV", desc: "Follow akun ini", koin: 250, done: false },
   ]);
+  const [showTarik, setShowTarik] = useState(false);
   const [admEp, setAdmEp] = useState(3);
   const [admTitle, setAdmTitle] = useState(JUDUL);
   const [admVideo, setAdmVideo] = useState("");
@@ -66,17 +105,19 @@ export default function Page() {
   const [admVideoFile, setAdmVideoFile] = useState<File | null>(null);
   const [admThumbFile, setAdmThumbFile] = useState<File | null>(null);
   const [admUploading, setAdmUploading] = useState("");
-  const [admSearch, setAdmSearch] = useState("");
-  useEffect(() => { const s = document.createElement("script"); (s as any).dataset.zone = AD_ZONE; s.src = AD_URL; s.async = true; document.body.appendChild(s); return () => { try { document.body.removeChild(s); } catch {} }; }, []);
-  useEffect(() => { const sk = localStorage.getItem("azka_koin"); if (sk) setKoin(parseInt(sk)); const sm = localStorage.getItem("azka_misi"); if (sm) setMisiList(JSON.parse(sm)); }, []);
+  useEffect(() => { const sk = localStorage.getItem("azka_koin"); if (sk) setKoin(parseInt(sk)); const sm = localStorage.getItem("azka_misi"); if (sm) setMisiList(JSON.parse(sm)); const ld = localStorage.getItem("azka_last_day"); const today = new Date().toDateString(); if (ld !== today) { localStorage.setItem("azka_last_day", today); setMisiList(p => p.map(m => ({ ...m, done: false }))); setCheckin(false); } }, []);
   useEffect(() => { localStorage.setItem("azka_koin", koin.toString()); localStorage.setItem("azka_misi", JSON.stringify(misiList)); }, [koin, misiList]);
+  const klaimMisi = (id: string) => { const m = misiList.find(x => x.id === id); if (!m || m.done) return; setMisiList(p => p.map(x => x.id === id ? { ...x, done: true } : x)); setKoin(k => k + m.koin); showToast(`✅ +${m.koin} koin - ${m.judul}`); };
   const autoMisi = (id: string) => { const m = misiList.find(x => x.id === id); if (m && !m.done) { setMisiList(p => p.map(x => x.id === id ? { ...x, done: true } : x)); setKoin(k => k + m.koin); showToast(`✅ Misi selesai +${m.koin} koin!`); } };
-  const loadVids = async () => { try { const r = await fetch(`${SUPABASE_URL}/rest/v1/videos?order=episode.asc`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }); const d = await r.json(); if (Array.isArray(d) && d.length > 0) setAdminVids([...d].sort((a, b) => noEp(a) - noEp(b))); } catch {} };
+  const loadVids = async () => { try { const r = await fetch(`${SUPABASE_URL}/rest/v1/videos?order=episode.asc`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }); const d = await r.json(); if (Array.isArray(d)) setAdminVids([...d].sort((a, b) => noEp(a) - noEp(b))); } catch {} };
   useEffect(() => { loadVids(); }, []);
-  const curVideo = adminVids.find(v => noEp(v) === noEp(current))?.video_url || VIDEOS[current] || VIDEO_BARU;
-  const curTitleRaw = adminVids.find(v => noEp(v) === noEp(current))?.title || JUDUL;
+  const getAdmin = (ep: number) => adminVids.find(v => noEp(v) === noEp(ep));
+  const curThumb = getAdmin(current)?.thumbnail_url || "";
+  const curVideo = getAdmin(current)?.video_url || VIDEOS[current] || VIDEO_BARU;
+  const curTitleRaw = getAdmin(current)?.title || JUDUL;
   const curTitle = `${labelEp(current)} - ${bersihJudul(curTitleRaw)}`;
-  const sortedVids = adminVids.length > 0 ? [...adminVids].sort((a, b) => noEp(a) - noEp(b)) : FALLBACK_VIDS;
+  const curDesc = getAdmin(current)?.description || "";
+  const sortedVids = [...adminVids].sort((a, b) => noEp(a) - noEp(b));
   const maxEp = sortedVids.length > 0 ? Math.max(...sortedVids.map(v => noEp(v))) : 2;
   const nextEpNum = noEp(current) + 1;
   const hasNext = nextEpNum <= maxEp;
@@ -84,208 +125,195 @@ export default function Page() {
   const showToast = showToastFn;
   const loadComments = async (ep: number) => { try { const res = await fetch(`${SUPABASE_URL}/rest/v1/comments?episode=eq.${ep}&order=created_at.asc`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }); const data = await res.json(); if (Array.isArray(data)) setDbComments(data); } catch {} };
   useEffect(() => { loadComments(current); }, [current]);
-  const playEp = (n: number) => { const nn = noEp(n); setCurrent(nn); setView("player"); setShowComment(false); setTimeout(() => { playerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); const v = videoRef.current; if (v) { v.load(); v.play().catch(() => {}); } }, 300); autoMisi("nonton"); };
-  const onVideoEnded = () => { autoMisi("nonton"); if (!hasNext) { showToast("🎉 Udah Ep terakhir!"); return; } setShowAdLock(true); setAdUnlocked(false); setCountdown(3); };
+  const playEp = (n: number) => { const nn = noEp(n); if (nn > maxEp && adminVids.length > 0) { showToast("🔒 Ep " + nn + " belum ada, baru sampai Ep " + maxEp); return; } if (nn > noEp(current) + 1 && !adUnlocked) { showToast("🔒 Tonton Ep " + noEp(current) + " sampe habis dulu + buka kunci iklan! Gak bisa loncat ke Ep " + nn); setShowAdLock(true); return; } setCurrent(nn); setView("player"); setShowComment(false); setShowAdLock(false); setAdUnlocked(false); setCountdown(3); if (nn !== noEp(current)) window.open(AD_URL, "_blank"); setTimeout(() => { playerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); const v = videoRef.current; if (v) { v.load(); v.play().catch(() => {}); } }, 300); autoMisi("nonton"); };
+  const onVideoEnded = () => { autoMisi("nonton"); if (!hasNext) { showToast("🎉 Udah Ep terakhir! Tunggu Ep baru ya!"); return; } setShowAdLock(true); setAdUnlocked(false); setCountdown(3); };
+  const bukaKunciIklan = () => { window.open(AD_URL, "_blank"); setAdUnlocked(true); showToast("✅ Iklan dibuka! Otomatis ke Ep berikutnya..."); };
   useEffect(() => { if (!adUnlocked || !showAdLock) return; if (countdown <= 0) { setShowAdLock(false); setAdUnlocked(false); playEp(nextEpNum); return; } const t = setTimeout(() => setCountdown(c => c - 1), 1000); return () => clearTimeout(t); }, [adUnlocked, showAdLock, countdown]);
-  const toggleLike = () => { const w = !liked[current]; setLiked(p => ({ ...p, [current]: w })); if (w) autoMisi("like"); showToast(w ? "❤️ Kamu suka!" : "Like dibatalin"); };
+  const spawnHearts = () => { const arr = Array.from({ length: 12 }, (_, i) => ({ id: Date.now() + i, x: 20 + Math.random() * 60, size: 18 + Math.random() * 26, delay: Math.random() * 0.4 })); setHearts(arr); setTimeout(() => setHearts([]), 1600); };
+  const toggleLike = () => { const w = !liked[current]; setLiked(p => ({ ...p, [current]: w })); if (w) { spawnHearts(); autoMisi("like"); } showToast(w ? "❤️ Kamu suka!" : "Like dibatalin"); };
   const toggleSave = () => { setSaved(p => ({ ...p, [current]: !p[current] })); if (!saved[current]) autoMisi("bintang"); showToast(saved[current] ? "⭐ Bintang dihapus" : "⭐ Dikasih Bintang!"); };
   const toggleFollow = () => { setFollowed(!followed); if (!followed) autoMisi("follow"); showToast(followed ? "Batal follow" : "✅ Udah follow!"); };
-  const copyLink = async () => { await navigator.clipboard.writeText(LINK_PENONTON); autoMisi("share"); showToast("🔗 Link disalin!"); };
+  const shareText = `Nonton ${curTitle} di AZKAFAR.TV 🔥 Gratis! ${LINK_PENONTON}`;
+  const doShare = async () => { setShowShare(true); };
+  const copyLink = async () => { await navigator.clipboard.writeText(LINK_PENONTON); autoMisi("share"); setShowShare(false); showToast("🔗 Link disalin!"); };
+  const shareWA = () => { window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank"); autoMisi("share"); };
+  const shareFB = () => { window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(LINK_PENONTON)}`, "_blank"); autoMisi("share"); };
+  const shareSMS = () => { window.open(`sms:?body=${encodeURIComponent(shareText)}`, "_blank"); autoMisi("share"); };
+  const shareNative = async () => { try { await (navigator as any).share({ title: "AZKAFAR.TV", text: shareText, url: LINK_PENONTON }); autoMisi("share"); } catch { copyLink(); } };
   const sendComment = async () => { if (!commentText.trim()) return; const res = await fetch(`${SUPABASE_URL}/rest/v1/comments`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify({ episode: current, user_name: isAdmin ? "Admin AZKAFAR" : "@kamu", text: commentText.trim(), likes: 0, parent_id: null }) }); if (res.ok) { setCommentText(""); autoMisi("komen"); showToast("💬 Komen terkirim!"); loadComments(current); } };
   const toggleCommentLike = async (c: Cmt) => { const isLiked = likedComments[c.id]; const newLikes = c.likes + (isLiked ? -1 : 1); setLikedComments(p => ({ ...p, [c.id]: !isLiked })); setDbComments(p => p.map(x => x.id === c.id ? { ...x, likes: newLikes } : x)); await fetch(`${SUPABASE_URL}/rest/v1/comments?id=eq.${c.id}`, { method: "PATCH", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ likes: newLikes }) }); };
+  const sendReply = async (pid: number) => { if (!replyText.trim()) return; const res = await fetch(`${SUPABASE_URL}/rest/v1/comments`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify({ episode: current, user_name: "Admin AZKAFAR", text: replyText.trim(), likes: 0, parent_id: pid }) }); if (res.ok) { setReplyText(""); setReplyTo(null); loadComments(current); } };
+  const loginAdmin = () => { if (cekPass(adminPass)) { setIsAdmin(true); setShowAdminLogin(false); setAdminError(""); showToast("✅ Login Admin berhasil!"); } else setAdminError("❌ Password salah! Coba AZKA123"); };
   const goBeranda = () => { setView("home"); window.scrollTo({ top: 0 }); };
+  const doCheckin = () => { if (checkin) return; klaimMisi("checkin"); setCheckin(true); };
   const klikProfile = () => { setAdminError(""); if (isAdmin) { setView("admin"); return; } setShowAdminGate(true); };
-  const masukAdmin = () => { if (!adminGatePass.trim()) { setAdminError("❌ Password belum diisi! Ketik AZKA123"); return; } if (cekPass(adminGatePass)) { setIsAdmin(true); setShowAdminGate(false); setAdminGatePass(""); setAdminError(""); showToast("✅ Selamat datang Admin!"); setView("admin"); } else { setAdminError(`❌ Password salah! Harusnya: AZKA123`); } };
-  const keluarAdmin = () => { setIsAdmin(false); setView("home"); setAdminGatePass(""); showToast("👋 Keluar dari Admin"); };
+  const masukAdmin = () => { if (!adminGatePass.trim()) { setAdminError("❌ Password belum diisi! Ketik AZKA123"); return; } if (cekPass(adminGatePass)) { setIsAdmin(true); setShowAdminGate(false); setAdminGatePass(""); setAdminError(""); showToast("✅ Selamat datang Admin!"); setView("admin"); } else { setAdminError(`❌ Password salah! Yang kamu ketik: "${adminGatePass}" - Harusnya: AZKA123`); } };
   const uploadFile = async (file: File, folder: string) => { setAdmUploading(`Upload ${folder}...`); const name = `${folder}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`; const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${folder}/${name}`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": file.type, "x-upsert": "true" }, body: file }); if (!res.ok) throw new Error("Upload gagal"); setAdmUploading(""); return `${SUPABASE_URL}/storage/v1/object/public/${folder}/${name}`; };
-  const simpanAdmin = async () => { const epBersih = noEp(admEp); if (!admTitle.trim() || (!admVideo.trim() && !admVideoFile)) { showToast("❌ Judul + Video wajib diisi!"); return; } if (!admThumb.trim() && !admThumbFile) { showToast("❌ Thumbnail wajib diisi!"); return; } setAdmLoading(true); try { let fv = admVideo.trim(); let ft = admThumb.trim(); if (admVideoFile) fv = await uploadFile(admVideoFile, "videos"); if (admThumbFile) ft = await uploadFile(admThumbFile, "thumbnails"); const payload = { episode: epBersih, title: admTitle.trim(), video_url: fv, thumbnail_url: ft, drama: admDrama.trim() || JUDUL, description: admDesc.trim() }; let res; if (admEditId) { res = await fetch(`${SUPABASE_URL}/rest/v1/videos?id=eq.${admEditId}`, { method: "PATCH", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(payload) }); } else { res = await fetch(`${SUPABASE_URL}/rest/v1/videos`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(payload) }); } if (!res.ok) throw new Error(await res.text()); showToast(admEditId ? "✅ Berhasil di-update!" : "✅ Video ditambah! Langsung tayang!"); setAdmTitle(JUDUL); setAdmVideo(""); setAdmThumb(""); setAdmDesc(""); setAdmVideoFile(null); setAdmThumbFile(null); setAdmEditId(null); setAdmEp(epBersih + 1); loadVids(); } catch (e: any) { showToast("❌ Gagal: " + e.message); } setAdmLoading(false); };
-  const hapusVideo = async (id: number) => { if (!confirm("Hapus video ini? Hanya Admin yang bisa hapus.")) return; await fetch(`${SUPABASE_URL}/rest/v1/videos?id=eq.${id}`, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }); showToast("🗑️ Video dihapus"); loadVids(); };
-  const editVideo = (v: Vid) => { setAdmEditId(v.id || null); setAdmEp(noEp(v.episode)); setAdmTitle(v.title); setAdmVideo(v.video_url); setAdmThumb(v.thumbnail_url); setAdmDrama(v.drama); setAdmDesc(v.description || ""); window.scrollTo({ top: 0 }); showToast("✏️ Edit Ep " + noEp(v.episode) + " - Edit Judul & Deskripsi di form atas"); };
-  const hapusJudul = () => { setAdmTitle(""); showToast("🗑️ Judul dihapus - isi judul baru"); };
-  const hapusDeskripsi = () => { setAdmDesc(""); showToast("🗑️ Deskripsi dihapus - isi deskripsi baru"); };
-  const batalEdit = () => { setAdmEditId(null); setAdmTitle(JUDUL); setAdmVideo(""); setAdmThumb(""); setAdmDesc(""); setAdmVideoFile(null); setAdmThumbFile(null); setAdmEp(sortedVids.length + 1); showToast("Batal edit"); };
-  const filteredAdmin = sortedVids.filter(v => (bersihJudul(v.title) + " " + (v.description || "") + " Ep" + noEp(v)).toLowerCase().includes(admSearch.toLowerCase()));
+  const simpanAdmin = async () => { const epBersih = noEp(admEp); if (!admTitle.trim() || (!admVideo.trim() && !admVideoFile)) { showToast("❌ Judul + Video wajib diisi!"); return; } if (!admThumb.trim() && !admThumbFile) { showToast("❌ Thumbnail wajib diisi!"); return; } setAdmLoading(true); try { let fv = admVideo.trim(); let ft = admThumb.trim(); if (admVideoFile) fv = await uploadFile(admVideoFile, "videos"); if (admThumbFile) ft = await uploadFile(admThumbFile, "thumbnails"); const payload = { episode: epBersih, title: admTitle.trim(), video_url: fv, thumbnail_url: ft, drama: admDrama.trim() || JUDUL, description: admDesc.trim() }; let res; if (admEditId) { res = await fetch(`${SUPABASE_URL}/rest/v1/videos?id=eq.${admEditId}`, { method: "PATCH", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(payload) }); } else { res = await fetch(`${SUPABASE_URL}/rest/v1/videos`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(payload) }); } if (!res.ok) throw new Error(await res.text()); showToast(admEditId ? "✅ Berhasil di-update!" : "✅ Video ditambah! Langsung tayang!"); setAdmTitle(JUDUL); setAdmVideo(""); setAdmThumb(""); setAdmDesc(""); setAdmVideoFile(null); setAdmThumbFile(null); setAdmEditId(null); setAdmEp(epBersih + 1); loadVids(); } catch (e: any) { showToast("❌ Gagal: " + String(e.message).slice(0, 100)); } setAdmLoading(false); };
+  const editAdmin = (v: Vid) => { setAdmEditId(v.id || null); setAdmEp(noEp(v)); setAdmTitle(v.title); setAdmVideo(v.video_url); setAdmThumb(v.thumbnail_url); setAdmDesc(v.description || ""); setAdmDrama(v.drama); window.scrollTo({ top: 0 }); showToast("✏️ Edit Ep " + noEp(v)); };
+  const hapusAdmin = async (v: Vid) => { if (!confirm(`Hapus Ep ${noEp(v)} - ${v.title}?`)) return; await fetch(`${SUPABASE_URL}/rest/v1/videos?id=eq.${v.id}`, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }); showToast("🗑️ Ep " + noEp(v) + " dihapus"); loadVids(); };
+  const gantiSemuaJudul = async () => { if (!confirm(`Ganti SEMUA judul Ep 1-${maxEp} jadi "${JUDUL}" ?`)) return; setAdmLoading(true); try { for (const v of sortedVids) { await fetch(`${SUPABASE_URL}/rest/v1/videos?id=eq.${v.id}`, { method: "PATCH", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ title: JUDUL, drama: JUDUL, episode: noEp(v) }) }); } showToast(`✅ Semua ${sortedVids.length} video udah jadi "${JUDUL}" + nomor dibenerin!`); loadVids(); } catch { showToast("❌ Gagal ganti semua"); } setAdmLoading(false); };
+  const topComments = dbComments.filter(c => !c.parent_id);
+  const likeCount = (BASE_LIKE[current] || 1200000) + (liked[current] ? 1 : 0);
+  const seedList = SEED_KOMEN[current] || [];
+  const commentCount = (BASE_COMMENT[current] || 18400) + topComments.length + seedList.length;
+  const saveCount = (BASE_SAVE[current] || 89000) + (saved[current] ? 1 : 0);
+  const shareCount = BASE_SHARE[current] || 12400;
+  const saldo = hitungSaldo(koin);
+  const progressTarik = Math.min(100, Math.floor((koin / MIN_TARIK_KOIN) * 100));
+  const KONTAK = [{ nama: "Azkafar.TV", huruf: "A", warna: "#7c3aed", isLogo: true },{ nama: "Ahmad Andri", huruf: "AA", warna: "#ec4899", isLogo: false },{ nama: "Life Story", huruf: "LS", warna: "#f59e0b", isLogo: false },{ nama: "Senja", huruf: "S", warna: "#22d3ee", isLogo: false },{ nama: "Teman Drama", huruf: "TD", warna: "#22c55e", isLogo: false },{ nama: "Bunda", huruf: "B", warna: "#ef4444", isLogo: false },];
+  const Thumb = ({ v, w, h, r }: { v: Vid; w: any; h: any; r?: number }) => { const hasThumb = v.thumbnail_url && v.thumbnail_url !== "/thumb.jpg"; return (<div style={{ width: w, height: h, borderRadius: r || 0, overflow: "hidden", background: "#000", position: "relative" }}>{hasThumb ? <img src={v.thumbnail_url} onError={(e) => { (e.target as any).style.display = "none"; }} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <video src={v.video_url} muted playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}</div>); };
+  const TombolEpLed = ({ ep, judul, terkunci }: { ep: any; judul?: string; terkunci?: boolean }) => { const n = noEp(ep); const c = getLed(n); const isAktif = n === noEp(current); const isLocked = terkunci ?? (n > noEp(current) + 1); return (<div onClick={() => playEp(n)} style={{ position: "relative", padding: "12px 4px 10px", textAlign: "center", borderRadius: 14, background: isAktif ? `linear-gradient(135deg, ${c}, #000)` : isLocked ? "#1a1a1a" : "#0f0a25", border: `2.5px solid ${isLocked ? "#444" : c}`, color: isLocked ? "#888" : c, fontWeight: 900, fontSize: 15, cursor: "pointer", animation: isLocked ? "none" : `ledBlink 1.2s ease-in-out ${(n % 5) * 0.18}s infinite`, textShadow: isLocked ? "none" : `0 0 12px ${c}`, boxShadow: isLocked ? "none" : `0 0 18px ${c}, 0 0 32px ${c}55`, opacity: isLocked ? 0.7 : 1 }}><div style={{ position: "absolute", top: 5, right: 6, width: 8, height: 8, borderRadius: "50%", background: isLocked ? "#444" : c, animation: isLocked ? "none" : `ledDot 0.9s ease-in-out ${(n % 5) * 0.18}s infinite` }} /><div style={{ fontSize: 16 }}>{isLocked ? "🔒 " : ""}{labelEp(n)}</div>{judul && <div style={{ fontSize: 10, fontWeight: 700, color: "#fff", marginTop: 2, lineHeight: 1.2, textShadow: "none" }}>{bersihJudul(judul).slice(0, 18)}</div>}<div style={{ fontSize: 9, color: "#fff", opacity: 0.8, marginTop: 2, textShadow: "none" }}>{isLocked ? "🔒 TERKUNCI" : isAktif ? "▶ LAGI DIPUTAR" : "● LED NYALA"}</div></div>); };
+  const AdminGate = () => (
+    <div onClick={() => { setShowAdminGate(false); setAdminError(""); }} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.8)", zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: "#140b2e", color: "#fff", borderRadius: 20, padding: 20, width: "100%", maxWidth: 360, border: "2px solid #ec4899" }}>
+        <div style={{ textAlign: "center" }}><img src={AVATAR} onError={(e)=>{ (e.target as any).src = AVATAR_FALLBACK }} style={{ width: 64, height: 64, borderRadius: 16, objectFit: "cover" }} /><h3 style={{ margin: "10px 0 4px" }}>🔐 Admin AZKAFAR.TV</h3><div style={{ fontSize: 12, color: "#aaa" }}>Upload Video + Thumbnail + Judul + Deskripsi</div></div>
+        <div style={{ display: "flex", gap: 6, marginTop: 14 }}><input value={adminGatePass} onChange={e => { setAdminGatePass(e.target.value); setAdminError(""); }} onKeyDown={e => { if (e.key === "Enter") masukAdmin(); }} placeholder="Password Admin" type={showPass ? "text" : "password"} autoFocus style={{ flex: 1, padding: 12, borderRadius: 999, background: "#000", color: "#fff", border: adminError ? "1.5px solid #ef4444" : "1px solid #ec4899", outline: "none" }} /><button onClick={() => setShowPass(!showPass)} style={{ padding: "10px 12px", borderRadius: 999, background: "#2a2340", color: "#fff", border: 0 }}>{showPass ? "🙈" : "👁️"}</button></div>
+        {adminError && <div style={{ marginTop: 10, background: "#450a0a", border: "1px solid #ef4444", padding: 10, borderRadius: 10, fontSize: 12, color: "#fecaca", lineHeight: 1.4 }}>{adminError}</div>}
+        <button onClick={masukAdmin} style={{ width: "100%", marginTop: 10, padding: 13, borderRadius: 999, background: "linear-gradient(90deg,#7c3aed,#ec4899)", color: "#fff", border: 0, fontWeight: 900 }}>Masuk Admin →</button>
+        <button onClick={() => { setAdminGatePass("AZKA123"); setAdminError(""); }} style={{ width: "100%", marginTop: 8, padding: 11, borderRadius: 999, background: "#facc15", color: "#000", border: 0, fontWeight: 800 }}>⚡ Isi Otomatis AZKA123</button>
+        <button onClick={() => { setShowAdminGate(false); setAdminError(""); }} style={{ width: "100%", marginTop: 8, padding: 11, borderRadius: 999, background: "#2a2340", color: "#fff", border: 0 }}>Batal - Balik Nonton</button>
+        <div style={{ fontSize: 11, color: "#888", textAlign: "center", marginTop: 10 }}>Password: AZKA123</div>
+      </div>
+    </div>
+  );
+  const AdLockOverlay = () => (
+    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.92)", zIndex: 3000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+      <div style={{ background: "#140b2e", border: `2.5px solid ${getLed(nextEpNum)}`, borderRadius: 20, padding: 20, width: "100%", maxWidth: 360, textAlign: "center", animation: "lockPulse 1.2s ease-in-out infinite", boxShadow: `0 0 30px ${getLed(nextEpNum)}` }}>
+        <div style={{ fontSize: 48 }}>🔒</div>
+        {!adUnlocked ? (<><h3 style={{ margin: "10px 0 4px" }}>Ep {noEp(current)} Selesai! 🎉</h3><div style={{ fontSize: 13, color: "#ccc", lineHeight: 1.5 }}>{labelEp(nextEpNum)} - {JUDUL} masih <b style={{ color: "#facc15" }}>TERKUNCI</b><br />Buka kunci iklan dulu biar bisa lanjut nonton!</div><button onClick={bukaKunciIklan} style={{ width: "100%", marginTop: 14, padding: 14, borderRadius: 999, background: "linear-gradient(90deg,#f59e0b,#ec4899)", color: "#fff", border: 0, fontWeight: 900, fontSize: 15 }}>📺 BUKA KUNCI IKLAN →</button><button onClick={() => { setShowAdLock(false); videoRef.current?.play().catch(()=>{}); }} style={{ width: "100%", marginTop: 8, padding: 11, borderRadius: 999, background: "#2a2340", color: "#fff", border: 0 }}>↩ Tonton Ulang Ep {noEp(current)}</button></>) : (<><div style={{ fontSize: 48 }}>✅</div><h3 style={{ margin: "10px 0 4px" }}>Kunci Terbuka!</h3><div style={{ fontSize: 13, color: "#ccc" }}>Otomatis pindah ke <b style={{ color: getLed(nextEpNum) }}>{labelEp(nextEpNum)}</b> dalam</div><div style={{ fontSize: 48, fontWeight: 900, color: getLed(nextEpNum) }}>{countdown}</div><div style={{ fontSize: 12, color: "#aaa" }}>Siap-siap, {JUDUL} lanjut!</div><button onClick={() => { setShowAdLock(false); setAdUnlocked(false); playEp(nextEpNum); }} style={{ width: "100%", marginTop: 12, padding: 12, borderRadius: 999, background: `linear-gradient(90deg, ${getLed(nextEpNum)}, #7c3aed)`, color: "#fff", border: 0, fontWeight: 900 }}>▶ LANGSUNG KE {labelEp(nextEpNum)} →</button></>)}
+        <div style={{ fontSize: 11, color: "#888", marginTop: 10 }}>Urutan: Ep 1 → Ep 2 → Ep 3 → ... Gak bisa loncat!</div>
+      </div>
+    </div>
+  );
   if (view === "admin") {
     return (
-      <div style={{ background: "#fff", color: "#111", minHeight: "100vh", fontFamily: "system-ui", paddingBottom: 40 }}>
+      <div style={{ minHeight: "100vh", background: "#05010f", color: "#fff", padding: 14, paddingBottom: 100, fontFamily: "sans-serif" }}>
         <style>{LED_STYLE}</style>
-        <div style={{ background: "#111", color: "#fff", padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div><div style={{ fontWeight: 900, fontSize: 18 }}>🔐 PANEL ADMIN</div><div style={{ fontSize: 11, color: "#ffb3c1" }}>HANYA ADMIN - PENONTON TIDAK BISA AKSES</div></div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={goBeranda} style={{ background: "#fff", color: "#111", border: 0, padding: "8px 12px", borderRadius: 20, fontWeight: 700, fontSize: 12 }}>Lihat Penonton</button>
-            <button onClick={keluarAdmin} style={{ background: "#ff2a5a", color: "#fff", border: 0, padding: "8px 12px", borderRadius: 20, fontWeight: 700, fontSize: 12 }}>Keluar</button>
-          </div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><h2 style={{ margin: 0 }}>🎬 Admin - Upload Video</h2><button onClick={goBeranda} style={{ padding: "8px 14px", borderRadius: 999, background: "#2a2340", color: "#fff", border: 0 }}>← Lihat Aplikasi</button></div>
+        <div style={{ background: "#140b2e", border: "1.5px solid #7c3aed", borderRadius: 16, padding: 14, marginTop: 12 }}>
+          <div style={{ fontWeight: 900, color: "#facc15" }}>{admEditId ? `✏️ Edit ${labelEp(admEp)}` : "➕ Tambah Video Baru"}</div>
+          <div style={{ fontSize: 12, color: "#aaa", marginTop: 4 }}>Judul drama sekarang: <b style={{ color: "#fff" }}>{JUDUL}</b></div>
+          <button onClick={gantiSemuaJudul} disabled={admLoading} style={{ width: "100%", marginTop: 10, padding: 12, borderRadius: 999, background: "#facc15", color: "#000", border: 0, fontWeight: 900 }}>🔄 GANTI SEMUA + BENERIN NOMOR jadi "{JUDUL}" (Ep 1-{maxEp})</button>
+          <label style={{ display: "block", marginTop: 12, fontSize: 13, fontWeight: 700 }}>Episode (angka aja: 1, 2, 3...)</label><input value={admEp} onChange={e => setAdmEp(parseInt(e.target.value) || 1)} type="number" style={{ width: "100%", padding: 11, borderRadius: 10, background: "#000", color: "#fff", border: "1px solid #333", boxSizing: "border-box" }} />
+          <label style={{ display: "block", marginTop: 10, fontSize: 13, fontWeight: 700 }}>Nama Drama</label><input value={admDrama} onChange={e => setAdmDrama(e.target.value)} placeholder={JUDUL} style={{ width: "100%", padding: 11, borderRadius: 10, background: "#000", color: "#fff", border: "1px solid #333", boxSizing: "border-box" }} />
+          <label style={{ display: "block", marginTop: 10, fontSize: 13, fontWeight: 700 }}>Judul Video</label><input value={admTitle} onChange={e => setAdmTitle(e.target.value)} placeholder={JUDUL} style={{ width: "100%", padding: 11, borderRadius: 10, background: "#000", color: "#fff", border: "1px solid #333", boxSizing: "border-box" }} />
+          <label style={{ display: "block", marginTop: 10, fontSize: 13, fontWeight: 700 }}>Deskripsi Video</label><textarea value={admDesc} onChange={e => setAdmDesc(e.target.value)} placeholder="Ceritakan isi episode ini..." rows={3} style={{ width: "100%", padding: 11, borderRadius: 10, background: "#000", color: "#fff", border: "1px solid #333", boxSizing: "border-box" }} />
+          <label style={{ display: "block", marginTop: 10, fontSize: 13, fontWeight: 700 }}>🎬 Video - Pilih File / Paste Link</label><input type="file" accept="video/*" onChange={e => setAdmVideoFile(e.target.files?.[0] || null)} style={{ width: "100%", padding: 10, borderRadius: 10, background: "#000", color: "#fff", border: "1px solid #333", boxSizing: "border-box" }} /><input value={admVideo} onChange={e => setAdmVideo(e.target.value)} placeholder="Atau paste link video..." style={{ width: "100%", padding: 11, borderRadius: 10, background: "#000", color: "#fff", border: "1px solid #333", boxSizing: "border-box", marginTop: 6 }} />{admVideo && <video src={admVideo} controls style={{ width: "100%", maxHeight: 200, marginTop: 8, borderRadius: 10 }} />}
+          <label style={{ display: "block", marginTop: 10, fontSize: 13, fontWeight: 700 }}>🖼️ Thumbnail - Pilih File / Paste Link (boleh kosong, otomatis dari video)</label><input type="file" accept="image/*" onChange={e => setAdmThumbFile(e.target.files?.[0] || null)} style={{ width: "100%", padding: 10, borderRadius: 10, background: "#000", color: "#fff", border: "1px solid #333", boxSizing: "border-box" }} /><input value={admThumb} onChange={e => setAdmThumb(e.target.value)} placeholder="Atau paste link gambar... (boleh kosong)" style={{ width: "100%", padding: 11, borderRadius: 10, background: "#000", color: "#fff", border: "1px solid #333", boxSizing: "border-box", marginTop: 6 }} />{admThumb && <img src={admThumb} style={{ width: "100%", maxHeight: 200, objectFit: "cover", marginTop: 8, borderRadius: 10 }} />}
+          {admUploading && <div style={{ marginTop: 8, fontSize: 13, color: "#facc15" }}>⏳ {admUploading}</div>}
+          <button onClick={simpanAdmin} disabled={admLoading} style={{ width: "100%", marginTop: 14, padding: 14, borderRadius: 999, background: admLoading ? "#666" : "linear-gradient(90deg,#7c3aed,#ec4899)", color: "#fff", border: 0, fontWeight: 900 }}>{admLoading ? "⏳ Menyimpan..." : admEditId ? "💾 Update Video" : "🚀 Simpan + Tayangkan"}</button>
+          {admEditId && <button onClick={() => { setAdmEditId(null); setAdmTitle(JUDUL); setAdmVideo(""); setAdmThumb(""); setAdmDesc(""); }} style={{ width: "100%", marginTop: 8, padding: 11, borderRadius: 999, background: "#2a2340", color: "#fff", border: 0 }}>Batal Edit</button>}
         </div>
-        <div style={{ padding: 16 }}>
-          <div style={{ display: "flex", gap: 10 }}>
-            <div style={{ flex: 1, background: "#111", color: "#fff", padding: 14, borderRadius: 14 }}><div style={{ fontSize: 11, opacity: 0.7 }}>Total Video</div><div style={{ fontSize: 22, fontWeight: 900 }}>{sortedVids.length}</div></div>
-            <div style={{ flex: 1, background: "#ff2a5a", color: "#fff", padding: 14, borderRadius: 14 }}><div style={{ fontSize: 11, opacity: 0.8 }}>Episode Terakhir</div><div style={{ fontSize: 22, fontWeight: 900 }}>Ep {maxEp}</div></div>
-            <div style={{ flex: 1, background: "#f1f1f1", padding: 14, borderRadius: 14 }}><div style={{ fontSize: 11, color: "#666" }}>Mode</div><div style={{ fontSize: 14, fontWeight: 900 }}>{admEditId ? "✏️ EDIT" : "➕ TAMBAH"}</div></div>
-          </div>
-          <h3 style={{ marginTop: 20 }}>{admEditId ? `✏️ Edit Ep ${noEp(admEp)} - Ubah Judul / Deskripsi / Video` : "➕ Upload Video Baru"}</h3>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 10, background: "#f7f7f7", padding: 14, borderRadius: 14 }}>
-            <label style={{ fontSize: 12, fontWeight: 700 }}>JUDUL VIDEO <button onClick={hapusJudul} style={{ marginLeft: 8, background: "#ff2a5a", color: "#fff", border: 0, padding: "3px 8px", borderRadius: 8, fontSize: 11 }}>Hapus Judul</button></label>
-            <input value={admTitle} onChange={e => setAdmTitle(e.target.value)} placeholder="Judul Video" style={{ padding: 12, borderRadius: 10, border: "1px solid #ddd", background: "#fff", color: "#111" }} />
-            <label style={{ fontSize: 12, fontWeight: 700 }}>DESKRIPSI <button onClick={hapusDeskripsi} style={{ marginLeft: 8, background: "#ff2a5a", color: "#fff", border: 0, padding: "3px 8px", borderRadius: 8, fontSize: 11 }}>Hapus Deskripsi</button></label>
-            <textarea value={admDesc} onChange={e => setAdmDesc(e.target.value)} placeholder="Deskripsi video..." style={{ padding: 12, borderRadius: 10, border: "1px solid #ddd", background: "#fff", color: "#111", minHeight: 70 }} />
-            <div style={{ display: "flex", gap: 10 }}>
-              <input type="number" value={admEp} onChange={e => setAdmEp(parseInt(e.target.value) || 0)} placeholder="Episode" style={{ flex: 1, padding: 12, borderRadius: 10, border: "1px solid #ddd", background: "#fff", color: "#111" }} />
-              <input value={admDrama} onChange={e => setAdmDrama(e.target.value)} placeholder="Nama Drama" style={{ flex: 1, padding: 12, borderRadius: 10, border: "1px solid #ddd", background: "#fff", color: "#111" }} />
-            </div>
-            <label style={{ fontSize: 12, fontWeight: 700 }}>VIDEO - Link atau Upload File</label>
-            <input value={admVideo} onChange={e => setAdmVideo(e.target.value)} placeholder="Link Video" style={{ padding: 12, borderRadius: 10, border: "1px solid #ddd", background: "#fff", color: "#111" }} />
-            <input type="file" accept="video/*" onChange={e => setAdmVideoFile(e.target.files?.[0] || null)} />
-            {admVideoFile && <div style={{ fontSize: 12, color: "#111" }}>📹 File: {admVideoFile.name}</div>}
-            <label style={{ fontSize: 12, fontWeight: 700 }}>THUMBNAIL - Link atau Upload Gambar</label>
-            <input value={admThumb} onChange={e => setAdmThumb(e.target.value)} placeholder="Link Thumbnail" style={{ padding: 12, borderRadius: 10, border: "1px solid #ddd", background: "#fff", color: "#111" }} />
-            <input type="file" accept="image/*" onChange={e => setAdmThumbFile(e.target.files?.[0] || null)} />
-            {admThumbFile && <div style={{ fontSize: 12 }}>🖼️ File: {admThumbFile.name}</div>}
-            {admUploading && <p>{admUploading}</p>}
-            <button onClick={simpanAdmin} disabled={admLoading} style={{ background: "#111", color: "#fff", border: 0, padding: 14, borderRadius: 12, fontWeight: 800 }}>{admLoading ? "Menyimpan..." : admEditId ? "💾 SIMPAN PERUBAHAN" : "⬆️ UPLOAD & TAYANGKAN"}</button>
-            {admEditId && <button onClick={batalEdit} style={{ background: "#fff", color: "#111", border: "1px solid #ddd", padding: 12, borderRadius: 12, fontWeight: 700 }}>Batal Edit</button>}
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24 }}>
-            <h3 style={{ margin: 0 }}>📺 Monitor Semua Video ({filteredAdmin.length})</h3>
-          </div>
-          <input value={admSearch} onChange={e => setAdmSearch(e.target.value)} placeholder="🔍 Cari judul / deskripsi / Ep..." style={{ width: "100%", padding: 12, borderRadius: 10, border: "1px solid #ddd", marginTop: 10, boxSizing: "border-box" }} />
-          <p style={{ fontSize: 12, color: "#666" }}>Hanya Admin yang bisa Edit / Hapus. Penonton tidak bisa lihat halaman ini.</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10, marginTop: 10 }}>
-            {filteredAdmin.map(v => (
-              <div key={v.id} style={{ background: "#fff", borderRadius: 14, overflow: "hidden", border: "1px solid #e5e5e5", boxShadow: "0 2px 10px rgba(0,0,0,0.06)" }}>
-                <div style={{ position: "relative", width: "100%", aspectRatio: "9/16", background: "#000" }}>
-                  {v.thumbnail_url ? (
-                    <img src={v.thumbnail_url} alt={v.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                  ) : (
-                    <video src={v.video_url} muted playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                  )}
-                  <span style={{ position: "absolute", top: 8, left: 8, background: "#111", color: "#fff", fontSize: 11, padding: "4px 8px", borderRadius: 8, fontWeight: 700 }}>Ep {noEp(v.episode)}</span>
-                  <span style={{ position: "absolute", top: 8, right: 8, background: "#ff2a5a", color: "#fff", fontSize: 10, padding: "4px 8px", borderRadius: 8 }}>ADMIN ONLY</span>
-                </div>
-                <div style={{ padding: 10 }}>
-                  <div style={{ fontSize: 13, fontWeight: 800, lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{bersihJudul(v.title)}</div>
-                  <div style={{ fontSize: 11, color: "#666", marginTop: 4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{v.description || "Tidak ada deskripsi"}</div>
-                  <div style={{ fontSize: 10, color: "#999", marginTop: 4 }}>{v.drama} • ID: {v.id}</div>
-                  <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
-                    <button onClick={() => editVideo(v)} style={{ flex: 1, background: "#111", color: "#fff", border: 0, padding: "9px 0", borderRadius: 9, fontSize: 12, fontWeight: 700 }}>✏️ Edit</button>
-                    <button onClick={() => hapusVideo(v.id || 0)} style={{ flex: 1, background: "#ff2a5a", color: "#fff", border: 0, padding: "9px 0", borderRadius: 9, fontSize: 12, fontWeight: 700 }}>🗑️ Hapus</button>
-                  </div>
-                  <button onClick={() => { setCurrent(noEp(v)); setView("player"); }} style={{ width: "100%", background: "#f1f1f1", color: "#111", border: 0, padding: "8px 0", borderRadius: 9, fontSize: 12, fontWeight: 700, marginTop: 6 }}>▶️ Preview Sebagai Penonton</button>
-                </div>
-              </div>
-            ))}
-          </div>
-          {filteredAdmin.length === 0 && <p style={{ textAlign: "center", color: "#888", marginTop: 20 }}>Tidak ada video. Upload di atas.</p>}
+        <h3 style={{ marginTop: 18 }}>📺 Urutan Tayang - 1, 2, 3... ({sortedVids.length})</h3>
+        {sortedVids.map((v, idx) => (<div key={v.id} style={{ display: "flex", gap: 10, background: "#140b2e", borderRadius: 12, padding: 10, marginTop: 10, alignItems: "center" }}><div style={{ width: 32, height: 32, borderRadius: "50%", background: getLed(noEp(v)), color: "#000", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, flexShrink: 0, animation: `ledDot 0.9s ease-in-out ${(noEp(v) % 5) * 0.18}s infinite` }}>{idx + 1}</div><Thumb v={v} w={70} h={100} r={8} /><div style={{ flex: 1 }}><div style={{ fontWeight: 800 }}>{labelEp(noEp(v))} - {bersihJudul(v.title)}</div><div style={{ fontSize: 12, color: "#aaa" }}>{v.drama} • {v.description ? v.description.slice(0, 80) + "..." : "Tidak ada deskripsi"}</div><div style={{ display: "flex", gap: 6, marginTop: 6 }}><button onClick={() => editAdmin(v)} style={{ padding: "6px 12px", borderRadius: 999, background: "#facc15", border: 0, fontWeight: 800, fontSize: 12 }}>✏️ Edit</button><button onClick={() => hapusAdmin(v)} style={{ padding: "6px 12px", borderRadius: 999, background: "#ef4444", color: "#fff", border: 0, fontWeight: 800, fontSize: 12 }}>🗑️ Hapus</button><button onClick={goBeranda} style={{ padding: "6px 12px", borderRadius: 999, background: "#2a2340", color: "#fff", border: 0, fontSize: 12 }}>👀 Lihat</button></div></div></div>))}
+        {toast && <div style={{ position: "fixed", bottom: 20, left: "50%", transform: "translateX(-50%)", background: "#000", border: "1px solid #ec4899", padding: "10px 16px", borderRadius: 999, zIndex: 3000 }}>{toast}</div>}
+      </div>
+    );
+  }
+  const ShareSheet = () => (
+    <div onClick={() => setShowShare(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.6)", zIndex: 1000, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      <div onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: 480, background: "#fff", color: "#000", borderRadius: "24px 24px 0 0", padding: "14px 16px 22px", maxHeight: "88vh", overflowY: "auto" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}><span style={{ fontSize: 22 }}>🔍</span><b style={{ fontSize: 20 }}>Kirim ke</b><span onClick={() => setShowShare(false)} style={{ fontSize: 24, cursor: "pointer" }}>✕</span></div>
+        <div style={{ display: "flex", gap: 14, overflowX: "auto", padding: "14px 0 10px" }}>{KONTAK.map(k => (<div key={k.nama} onClick={() => { shareWA(); setShowShare(false); showToast(`📩 Dikirim ke ${k.nama} via WhatsApp`); }} style={{ minWidth: 64, textAlign: "center", cursor: "pointer" }}>{k.isLogo ? <img src={AVATAR} onError={(e)=>{ (e.target as any).src = AVATAR_FALLBACK }} style={{ width: 58, height: 58, borderRadius: "50%", objectFit: "cover" }} /> : <div style={{ width: 58, height: 58, borderRadius: "50%", background: k.warna, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 16, margin: "0 auto" }}>{k.huruf}</div>}<div style={{ fontSize: 12, marginTop: 6 }}>{k.nama}</div></div>))}</div>
+        <div style={{ display: "flex", gap: 4, overflowX: "auto", padding: "10px 0", borderTop: "1px solid #eee", borderBottom: "1px solid #eee" }}>{[{ label: "Salin Tautan", icon: "🔗", bg: "#2563eb", fn: copyLink },{ label: "WhatsApp", icon: "🟢", bg: "#22c55e", fn: shareWA },{ label: "Status", icon: "↻", bg: "#22c55e", fn: shareWA },{ label: "Facebook", icon: "f", bg: "#1877F2", fn: shareFB },{ label: "SMS", icon: "💬", bg: "#22c55e", fn: shareSMS },{ label: "Messenger", icon: "⚡", bg: "#0084FF", fn: shareFB },{ label: "Instagram", icon: "◎", bg: "#E1306C", fn: copyLink },{ label: "Lainnya", icon: "•••", bg: "#0ea5e9", fn: shareNative },].map(s => (<div key={s.label} onClick={s.fn} style={{ minWidth: 70, textAlign: "center", cursor: "pointer" }}><div style={{ width: 56, height: 56, borderRadius: "50%", background: s.bg, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, margin: "0 auto" }}>{s.icon}</div><div style={{ fontSize: 12, marginTop: 6 }}>{s.label}</div></div>))}</div>
+        <div style={{ display: "flex", gap: 4, overflowX: "auto", paddingTop: 14 }}><div onClick={() => { setShowShare(false); showToast("⚠️ Laporan terkirim ke Admin"); }} style={{ minWidth: 72, textAlign: "center", cursor: "pointer" }}><div style={{ width: 56, height: 56, borderRadius: "50%", background: "#eee", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, margin: "0 auto" }}>⚠️</div><div style={{ fontSize: 12, marginTop: 6 }}>Laporkan</div></div><div onClick={() => { setTidakTertarik(true); setShowShare(false); showToast("💔 Oke, video ini disembunyikan"); }} style={{ minWidth: 72, textAlign: "center", cursor: "pointer" }}><div style={{ width: 56, height: 56, borderRadius: "50%", background: "#eee", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, margin: "0 auto" }}>💔</div><div style={{ fontSize: 12, marginTop: 6 }}>Tidak tertarik</div></div><div onClick={() => { const a = document.createElement("a"); a.href = curVideo; a.download = `AZKAFAR-Ep${current}.mp4`; a.click(); setShowShare(false); showToast("⬇️ Mengunduh..."); }} style={{ minWidth: 72, textAlign: "center", cursor: "pointer" }}><div style={{ width: 56, height: 56, borderRadius: "50%", background: "#eee", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, margin: "0 auto" }}>⬇️</div><div style={{ fontSize: 12, marginTop: 6 }}>Unduh</div></div><div onClick={() => { copyLink(); showToast("📸 Link disalin, tempel di Story kamu!"); }} style={{ minWidth: 72, textAlign: "center", cursor: "pointer" }}><div style={{ width: 56, height: 56, borderRadius: "50%", background: "#eee", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, margin: "0 auto" }}>⊕</div><div style={{ fontSize: 12, marginTop: 6 }}>Tambahkan ke Story</div></div><div onClick={() => { setShowShare(false); showToast("🎭 Duet belum tersedia di web, pakai TikTok @azkafartv ya!"); }} style={{ minWidth: 72, textAlign: "center", cursor: "pointer" }}><div style={{ width: 56, height: 56, borderRadius: "50%", background: "#eee", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, margin: "0 auto" }}>◐</div><div style={{ fontSize: 12, marginTop: 6 }}>Duet</div></div></div>
+        <div style={{ marginTop: 14, background: "#f8f8f8", padding: 10, borderRadius: 10, fontSize: 12, color: "#666" }}>🎬 {curTitle}<br />{LINK_PENONTON}</div>
+      </div>
+    </div>
+  );
+  const Ticker = () => (<div style={{ overflow: "hidden", whiteSpace: "nowrap", background: "#000", borderBottom: "1.5px solid #ec4899", padding: "7px 0" }}><div style={{ display: "inline-block", animation: "tickerJalan 28s linear infinite", fontSize: 12, fontWeight: 800, color: "#fff" }}><span style={{ paddingRight: 40 }}>{TICKER_TEXT}</span><span style={{ paddingRight: 40 }}>{TICKER_TEXT}</span></div></div>);
+  const KomenPanel = () => (
+    <div style={{ marginTop: 12, background: "#0f0a25", borderRadius: 12, padding: 12 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><div style={{ fontWeight: 800 }}>💬 Komentar {labelEp(current)} ({formatRame(commentCount)})</div><button onClick={() => setShowAdminLogin(true)} style={{ background: isAdmin ? "#16a34a" : "#2a2340", color: "#fff", border: 0, padding: "6px 10px", borderRadius: 999, fontSize: 11, fontWeight: 800 }}>{isAdmin ? "✅ Admin" : "Login Admin"}</button></div>
+      <div style={{ fontSize: 11, color: "#a78bfa", marginTop: 6 }}>Komen dari Channel + Penonton Real • Kesimpen otomatis • Admin bisa Balas + Like</div>
+      {showAdminLogin && !isAdmin && (<div><div style={{ display: "flex", gap: 8, marginTop: 10 }}><input value={adminPass} onChange={e => setAdminPass(e.target.value)} placeholder="Password Admin" type="password" style={{ flex: 1, padding: 10, borderRadius: 999, background: "#000", color: "#fff", border: "1px solid #333" }} /><button onClick={loginAdmin} style={{ padding: "10px 14px", borderRadius: 999, background: "#ec4899", color: "#fff", border: 0, fontWeight: 800 }}>Masuk</button></div>{adminError && <div style={{ marginTop: 8, color: "#fca5a5", fontSize: 12 }}>{adminError}</div>}</div>)}
+      <div style={{ marginTop: 10, fontSize: 11, color: "#facc15", fontWeight: 800 }}>📌 DARI CHANNEL</div>
+      {seedList.map((s, i) => (<div key={"seed-" + i} style={{ padding: "10px 0", borderBottom: "1px solid rgba(255,255,255,.08)" }}><div style={{ display: "flex", gap: 8 }}><img src={AVATAR} style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover" }} /><div style={{ flex: 1 }}><div style={{ fontSize: 13 }}><b style={{ color: "#f9a8d4" }}>{s.user} ✓</b> <span style={{ color: "#888", fontSize: 11 }}>• {s.time}</span><div style={{ marginTop: 2 }}>{s.text}</div></div><div style={{ display: "flex", gap: 14, marginTop: 4 }}><span style={{ fontSize: 12, color: "#a78bfa" }}>↩ Balas</span><span style={{ fontSize: 13 }}>🤍 {formatRame(s.likes)}</span></div></div></div></div>))}
+      <div style={{ marginTop: 12, fontSize: 11, color: "#22d3ee", fontWeight: 800 }}>💬 KOMEN PENONTON {topComments.length === 0 ? "(Jadilah yang pertama!)" : ""}</div>
+      {topComments.length === 0 && <div style={{ fontSize: 13, color: "#9ca3af", marginTop: 8 }}>Belum ada komen penonton. Jadilah yang pertama! 🔥</div>}
+      {topComments.map(c => (<div key={c.id} style={{ padding: "10px 0", borderBottom: "1px solid rgba(255,255,255,.08)" }}><div style={{ display: "flex", gap: 8 }}><div style={{ width: 32, height: 32, borderRadius: "50%", background: c.user_name.includes("Admin") ? "#ec4899" : "#7c3aed", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>👤</div><div style={{ flex: 1 }}><div style={{ fontSize: 13 }}><b>{c.user_name}</b> • {c.text}</div><div style={{ display: "flex", gap: 14, marginTop: 4 }}><div onClick={() => { if (!isAdmin) { showToast("🔒 Hanya Admin bisa balas"); setShowAdminLogin(true); return; } setReplyTo(c.id); }} style={{ fontSize: 12, color: "#a78bfa", cursor: "pointer", fontWeight: 700 }}>↩ Balas</div><div onClick={() => toggleCommentLike(c)} style={{ fontSize: 13, cursor: "pointer", fontWeight: 700, color: likedComments[c.id] ? "#fe2c55" : "#fff" }}>{likedComments[c.id] ? "❤️" : "🤍"} {c.likes}</div></div>{dbComments.filter(r => r.parent_id === c.id).map(r => (<div key={r.id} style={{ marginLeft: 8, marginTop: 6, background: "rgba(236,72,153,.15)", padding: "8px 10px", borderRadius: 10, fontSize: 12 }}><b style={{ color: "#f9a8d4" }}>{r.user_name} ✓</b> • {r.text}</div>))}{replyTo === c.id && isAdmin && (<div style={{ display: "flex", gap: 6, marginTop: 8 }}><input value={replyText} onChange={e => setReplyText(e.target.value)} placeholder="Balas sebagai Admin..." style={{ flex: 1, padding: 8, borderRadius: 999, background: "#000", color: "#fff", border: "1px solid #ec4899" }} /><button onClick={() => sendReply(c.id)} style={{ padding: "8px 12px", borderRadius: 999, background: "#ec4899", color: "#fff", border: 0 }}>Balas</button></div>)}</div></div></div>))}
+      <div style={{ display: "flex", gap: 8, marginTop: 12, alignItems: "center" }}><img src={AVATAR} style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover" }} /><input value={commentText} onChange={e => setCommentText(e.target.value)} placeholder="Tambahkan koment..." style={{ flex: 1, padding: 10, borderRadius: 999, background: "#000", color: "#fff", border: "1px solid #333" }} /><button onClick={sendComment} style={{ padding: "10px 14px", borderRadius: 999, background: "#fe2c55", color: "#fff", border: 0, fontWeight: 800 }}>Kirim</button></div>
+    </div>
+  );
+  const MisiPanel = () => (
+    <div style={{ background: "#fff", color: "#000", borderRadius: 20, padding: 16, width: "100%", maxWidth: 400, maxHeight: "85vh", overflowY: "auto" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><h3 style={{ margin: 0 }}>🎁 Misi Harian</h3><div onClick={() => setShowHadiah(false)} style={{ fontSize: 20, cursor: "pointer" }}>✕</div></div>
+      <div style={{ display: "flex", gap: 12, marginTop: 12, background: "#fef3c7", padding: 12, borderRadius: 12 }}><div style={{ flex: 1 }}><div style={{ fontSize: 11, color: "#666" }}>Koin 🪙</div><div style={{ fontSize: 22, fontWeight: 900 }}>{koin.toLocaleString("id-ID")}</div></div><div style={{ flex: 1 }}><div style={{ fontSize: 11, color: "#666" }}>Saldo (Poin)</div><div style={{ fontSize: 22, fontWeight: 900 }}>{formatRp(saldo)}</div></div></div>
+      <div style={{ marginTop: 12 }}><div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}><span>Menuju Tarik Tunai ({formatRp(10000)})</span><span style={{ fontWeight: 800 }}>{progressTarik}%</span></div><div style={{ height: 8, background: "#eee", borderRadius: 99, marginTop: 6 }}><div style={{ width: `${progressTarik}%`, height: "100%", background: "linear-gradient(90deg,#facc15,#f59e0b)", borderRadius: 99 }} /></div></div>
+      <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 10 }}>{misiList.map(m => (<div key={m.id} style={{ display: "flex", alignItems: "center", gap: 10, background: m.done ? "#f0fdf4" : "#f8f8f8", padding: 10, borderRadius: 12 }}><div style={{ fontSize: 26 }}>{m.icon}</div><div style={{ flex: 1 }}><div style={{ fontWeight: 800, fontSize: 13 }}>{m.judul}</div><div style={{ fontSize: 11, color: "#666" }}>{m.desc} • +{m.koin} koin</div></div>{m.done ? <div style={{ background: "#22c55e", color: "#fff", padding: "6px 12px", borderRadius: 999, fontSize: 11, fontWeight: 800 }}>✓ Selesai</div> : <button onClick={() => { if (m.id === "checkin") doCheckin(); else if (m.id === "nonton") playEp(1); else showToast("Lakukan dulu: " + m.judul); }} style={{ background: "#facc15", border: 0, padding: "8px 12px", borderRadius: 999, fontWeight: 800, fontSize: 12 }}>Kerjakan</button>}</div>))}</div>
+      <button onClick={() => setShowTarik(true)} style={{ width: "100%", marginTop: 14, padding: 13, borderRadius: 999, background: koin >= MIN_TARIK_KOIN ? "#22c55e" : "#ddd", color: koin >= MIN_TARIK_KOIN ? "#fff" : "#888", border: 0, fontWeight: 900 }}>{koin >= MIN_TARIK_KOIN ? "💰 Klaim Tarik Tunai Rp 10.000" : `🔒 Tarik Tunai - Butuh ${MIN_TARIK_KOIN.toLocaleString("id-ID")} Koin`}</button>
+      <div style={{ fontSize: 11, color: "#888", marginTop: 10 }}>⚠️ Koin adalah poin apresiasi. Penarikan TIDAK otomatis. Admin verifikasi manual. JANGAN kirim nomor DANA / OTP.</div>
+      {showTarik && (<div style={{ marginTop: 12, background: "#f0fdf4", border: "1.5px solid #22c55e", padding: 12, borderRadius: 12 }}><div style={{ fontWeight: 900 }}>✅ Pengajuan Terkirim!</div><div style={{ fontSize: 12 }}>Kode Klaim: AZKA-{koin}-{new Date().getDate()}{new Date().getMonth() + 1}</div><button onClick={() => setShowTarik(false)} style={{ marginTop: 8, width: "100%", padding: 10, borderRadius: 999, background: "#22c55e", color: "#fff", border: 0, fontWeight: 800 }}>Tutup</button></div>)}
+    </div>
+  );
+  if (view === "home") {
+    return (
+      <div style={{ background: "#05010f", color: "#fff", minHeight: "100vh", paddingBottom: 110, fontFamily: "sans-serif" }}>
+        <style>{LED_STYLE}</style>
+        <Ticker />
+        <div style={{ textAlign: "center", padding: "18px 14px 6px" }}><img src={AVATAR} onError={(e)=>{ (e.target as any).src = AVATAR_FALLBACK }} style={{ width: 90, height: 90, borderRadius: 20, objectFit: "cover", boxShadow: "0 0 20px #ec4899" }} /><div style={{ fontSize: 32, fontWeight: 900, marginTop: 6 }}>AZKAFAR.TV</div><div style={{ color: "#22d3ee", letterSpacing: 6, fontSize: 14, fontWeight: 700 }}>DRAMA SHORTS</div><div style={{ marginTop: 6, fontSize: 13, color: "#facc15", fontWeight: 800 }}>🎬 {JUDUL}</div></div>
+        <div style={{ margin: 14, display: "flex", alignItems: "center", background: "#120a2a", border: "1.5px solid #7c3aed", borderRadius: 999, padding: "12px 16px", gap: 10 }}><span>🔍</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search drama..." style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#fff" }} /><span>☰</span></div>
+        <div onClick={() => setShowHadiah(true)} style={{ margin: "0 14px", background: "linear-gradient(90deg,#facc15,#f59e0b)", borderRadius: 14, padding: "12px 14px", display: "flex", justifyContent: "space-between", color: "#000", cursor: "pointer" }}><div><div style={{ fontSize: 11, fontWeight: 700 }}>Koin 🪙</div><div style={{ fontSize: 20, fontWeight: 900 }}>{koin.toLocaleString("id-ID")}</div></div><div><div style={{ fontSize: 11 }}>Saldo (Poin)</div><div style={{ fontSize: 18, fontWeight: 900 }}>{formatRp(saldo)}</div></div><div style={{ background: "#fff", padding: "6px 10px", borderRadius: 999, fontSize: 11, fontWeight: 900 }}>🎁 Misi Harian</div></div>
+        <div style={{ display: "flex", justifyContent: "space-between", padding: "16px 14px 10px" }}><h2 style={{ margin: 0 }}>Trending Now - Urut 1 → {maxEp}</h2><span style={{ color: "#22d3ee" }}>See all ›</span></div>
+        <div style={{ display: "flex", gap: 12, overflowX: "auto", padding: "0 14px" }}>
+          {sortedVids.length > 0 ? sortedVids.slice(0, 10).map(v => { const n = noEp(v); const c = getLed(n); return (<div key={v.id} onClick={() => playEp(n)} style={{ minWidth: 150, cursor: "pointer" }}><div style={{ position: "relative", width: 150, height: 210, borderRadius: 16, overflow: "hidden", border: `2.5px solid ${c}`, boxShadow: `0 0 18px ${c}`, animation: `ledBlink 1.2s ease-in-out ${(n % 5) * 0.18}s infinite`, color: c }}><Thumb v={v} w={"100%"} h={"100%"} /><span style={{ position: "absolute", top: 8, left: 8, background: c, color: "#000", padding: "4px 8px", borderRadius: 6, fontSize: 11, fontWeight: 900 }}>{labelEp(n)}</span><span style={{ position: "absolute", top: 8, right: 8, width: 10, height: 10, borderRadius: "50%", background: c, animation: `ledDot 0.9s ease-in-out infinite` }} /><div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "linear-gradient(transparent, rgba(0,0,0,.9))", padding: "18px 8px 8px", fontSize: 12, fontWeight: 700, color: "#fff" }}>{bersihJudul(v.title)}</div></div><div style={{ fontSize: 12, color: "#aaa", marginTop: 6 }}>{labelEp(n)} • {JUDUL}</div></div>); }) : (<><div onClick={() => playEp(1)} style={{ minWidth: 150, cursor: "pointer" }}><div style={{ position: "relative", width: 150, height: 210, borderRadius: 16, overflow: "hidden", border: `2.5px solid ${getLed(1)}`, boxShadow: `0 0 18px ${getLed(1)}`, animation: `ledBlink 1.2s ease-in-out infinite`, color: getLed(1) }}><video src={curVideo} muted playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover" }} /><div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "linear-gradient(transparent, rgba(0,0,0,.9))", padding: "18px 8px 8px", fontSize: 12, fontWeight: 700 }}>{JUDUL} - Ep 1</div></div></div><div onClick={() => playEp(2)} style={{ minWidth: 150, cursor: "pointer" }}><div style={{ position: "relative", width: 150, height: 210, borderRadius: 16, overflow: "hidden", border: `2.5px solid ${getLed(2)}`, boxShadow: `0 0 18px ${getLed(2)}`, animation: `ledBlink 1.2s ease-in-out 0.18s infinite`, color: getLed(2) }}><video src={curVideo} muted playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover" }} /><div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "linear-gradient(transparent, rgba(0,0,0,.9))", padding: "18px 8px 8px", fontSize: 12, fontWeight: 700 }}>{JUDUL} - Ep 2</div></div></div></>)}
         </div>
-        {toast && <div style={{ position: "fixed", bottom: 20, left: "50%", transform: "translateX(-50%)", background: "#111", color: "#fff", padding: "10px 16px", borderRadius: 20, fontSize: 13, fontWeight: 600, zIndex: 99 }}>{toast}</div>}
+        <h2 style={{ padding: "20px 14px 10px", margin: 0 }}>Continue Watching</h2>
+        <div onClick={() => playEp(current)} style={{ margin: "0 14px", borderRadius: 20, overflow: "hidden", border: "2px solid #22d3ee", boxShadow: "0 0 20px #22d3ee", cursor: "pointer" }}><div style={{ position: "relative", height: 200 }}>{curThumb && curThumb !== "/thumb.jpg" ? <img src={curThumb} onError={(e)=>{ (e.target as any).style.display="none" }} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <video src={curVideo} muted playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}<div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: 70, height: 70, borderRadius: "50%", border: "2px solid #22d3ee", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30, background: "rgba(0,0,0,.4)" }}>▶</div><div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: 12, background: "linear-gradient(transparent, rgba(0,0,0,.9))" }}><div style={{ height: 4, background: "#333", borderRadius: 99 }}><div style={{ width: "65%", height: "100%", background: "#22d3ee" }} /></div><div style={{ fontSize: 12, marginTop: 8 }}>{curTitle} | ❤️ {formatRame(likeCount)}</div></div></div></div>
+        <a href={AD_URL} target="_blank" style={{ display: "block", margin: "20px 14px 0", background: "linear-gradient(90deg,#f59e0b,#ec4899)", padding: 14, borderRadius: 12, textAlign: "center", color: "#fff", fontWeight: 800, textDecoration: "none", fontSize: 14 }}>🔥 NONTON GRATIS TANPA IKLAN 🔥</a>
+        <a href={JASA_URL} target="_blank" style={{ display: "block", margin: "12px 14px 0", background: "linear-gradient(90deg,#7c3aed,#22d3ee)", padding: 14, borderRadius: 12, textAlign: "center", color: "#fff", fontWeight: 800, textDecoration: "none", fontSize: 14 }}>🎬 Jasa bikin drama film - Klik di sini 🎬</a>
+        <div style={{ position: "fixed", bottom: 12, left: 12, right: 12, background: "#0a0618", border: "1.5px solid #a855f7", borderRadius: 999, display: "flex", justifyContent: "space-around", padding: "10px 0", zIndex: 99 }}>{[{ n: "Home", i: "🏠", fn: goBeranda }, { n: "Shorts", i: "🎬", fn: () => playEp(1) }, { n: "Create", i: "➕", fn: klikProfile }, { n: "Saved", i: "⭐", fn: () => showToast("⭐ Video yang kamu kasih bintang") }, { n: "Profile", i: "👤", fn: klikProfile }].map(x => (<div key={x.n} onClick={x.fn} style={{ textAlign: "center", cursor: "pointer" }}><div style={{ fontSize: 22 }}>{x.i}</div><div style={{ fontSize: 11 }}>{x.n}</div></div>))}</div>
+        {showHadiah && (<div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.8)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}><MisiPanel /></div>)}
+        {showAdminGate && <AdminGate />}
+        {toast && <div style={{ position: "fixed", bottom: 90, left: "50%", transform: "translateX(-50%)", background: "#222", padding: "10px 16px", borderRadius: 999, zIndex: 3000 }}>{toast}</div>}
       </div>
     );
   }
   return (
-    <div style={{ background: "#0a0618", color: "#fff", minHeight: "100vh", paddingBottom: 80, fontFamily: "system-ui" }}>
+    <div style={{ minHeight: "100vh", background: "#070412", color: "#fff", paddingBottom: 90 }}>
       <style>{LED_STYLE}</style>
-      {view === "player" ? (
-        <div ref={playerRef} style={{ padding: 14 }}>
-          <button onClick={goBeranda} style={{ background: "#2a1a4a", color: "#fff", border: 0, padding: "10px 16px", borderRadius: 12 }}>← Beranda</button>
-          <h2 style={{ marginTop: 16 }}>{curTitle}</h2>
-          <video ref={videoRef} src={curVideo} controls autoPlay playsInline onEnded={onVideoEnded} style={{ width: "100%", aspectRatio: "9/16", background: "#000", borderRadius: 16, marginTop: 12 }} />
-          <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
-            <button onClick={toggleLike} style={{ flex: 1, background: liked[current] ? "#ff2a5a" : "#2a1a4a", color: "#fff", border: 0, padding: 12, borderRadius: 12 }}>{liked[current] ? "❤️ Disukai" : "🤍 Suka"}</button>
-            <button onClick={toggleSave} style={{ flex: 1, background: "#2a1a4a", color: "#fff", border: 0, padding: 12, borderRadius: 12 }}>⭐ Bintang</button>
-            <button onClick={toggleFollow} style={{ flex: 1, background: followed ? "#2a1a4a" : "#ff2a5a", color: "#fff", border: 0, padding: 12, borderRadius: 12 }}>{followed ? "✅ Diikuti" : "➕ Follow"}</button>
-            <button onClick={copyLink} style={{ flex: 1, background: "#2a1a4a", color: "#fff", border: 0, padding: 12, borderRadius: 12 }}>🔗 Share</button>
+      <div style={{ display: "flex", justifyContent: "space-between", padding: "14px 16px" }}><div onClick={goBeranda} style={{ fontWeight: 900, fontSize: 19, color: "#38bdf8", cursor: "pointer" }}>← AZKAFAR<span style={{ color: "#ec4899" }}>.TV</span></div><span style={{ background: "linear-gradient(90deg,#7c3aed,#ec4899)", padding: "7px 13px", borderRadius: 999, fontSize: 12, fontWeight: 800 }}>✓ SERBA GRATIS</span></div>
+      <Ticker />
+      <div style={{ margin: "0 14px", background: "rgba(15,10,35,.92)", borderRadius: 22, padding: "8px 14px 14px" }}>
+        <div ref={playerRef} style={{ background: "#000", borderRadius: 12, overflow: "hidden", maxWidth: 420, margin: "0 auto", position: "relative", border: `2.5px solid ${getLed(current)}`, boxShadow: `0 0 22px ${getLed(current)}`, animation: `ledBlink 1.2s ease-in-out infinite`, color: getLed(current) }}>
+          <video key={current} ref={videoRef} controls playsInline preload="auto" poster={curThumb || undefined} onDoubleClick={spawnHearts} onEnded={onVideoEnded} style={{ width: "100%", aspectRatio: "9/16", objectFit: "contain", background: "#000" }} src={curVideo} />
+          {hearts.map(h => (<div key={h.id} style={{ position: "absolute", left: h.x + "%", bottom: 90, fontSize: h.size, animation: `flyHeart 1.4s ease-out ${h.delay}s forwards` }}>❤️</div>))}
+          <div style={{ position: "absolute", right: 10, bottom: 70, display: "flex", flexDirection: "column", gap: 16, alignItems: "center" }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}><div onClick={toggleFollow} style={{ width: 52, height: 52, borderRadius: "50%", overflow: "hidden", border: "2px solid #fff", boxShadow: "0 0 15px #ec4899" }}><img src={AVATAR} onError={(e)=>{ (e.target as any).src = AVATAR_FALLBACK }} style={{ width: "100%", height: "100%", objectFit: "cover" }} /></div><div onClick={toggleFollow} style={{ marginTop: -12, width: 20, height: 20, borderRadius: "50%", background: followed ? "#4ade80" : "#fe2c55", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, border: "2px solid #000" }}>{followed ? "✓" : "+"}</div></div>
+            <div onClick={toggleLike} style={{ textAlign: "center", cursor: "pointer" }}><div style={{ fontSize: 32 }}>{liked[current] ? "❤️" : "🤍"}</div><div style={{ fontSize: 12, fontWeight: 700 }}>{formatRame(likeCount)}</div></div>
+            <div onClick={() => { setShowComment(!showComment); loadComments(current); }} style={{ textAlign: "center", cursor: "pointer" }}><div style={{ fontSize: 30 }}>💬</div><div style={{ fontSize: 12, fontWeight: 700 }}>{formatRame(commentCount)}</div></div>
+            <div onClick={toggleSave} style={{ textAlign: "center", cursor: "pointer" }}><div style={{ fontSize: 32, color: saved[current] ? "#facc15" : "#fff", textShadow: saved[current] ? "0 0 15px #facc15" : "none" }}>{saved[current] ? "⭐" : "☆"}</div><div style={{ fontSize: 12, fontWeight: 700 }}>{formatRame(saveCount)}</div></div>
+            <div onClick={doShare} style={{ textAlign: "center", cursor: "pointer" }}><div style={{ fontSize: 34 }}>➦</div><div style={{ fontSize: 12, fontWeight: 700 }}>{formatRame(shareCount)}</div></div>
           </div>
-          <button onClick={() => setShowComment(!showComment)} style={{ width: "100%", background: "#1a0b33", color: "#fff", border: "1px solid #2a1a4a", padding: 12, borderRadius: 12, marginTop: 12 }}>💬 Komentar ({dbComments.length}) - Klik untuk buka</button>
-          {showComment && (
-            <div style={{ marginTop: 12 }}>
-              <div style={{ display: "flex", gap: 8 }}>
-                <input value={commentText} onChange={e => setCommentText(e.target.value)} placeholder="Tulis komentar..." style={{ flex: 1, padding: 12, borderRadius: 10, border: "1px solid #333", background: "#140b2e", color: "#fff" }} />
-                <button onClick={sendComment} style={{ background: "#ff2a5a", color: "#fff", border: 0, padding: "12px 16px", borderRadius: 10 }}>Kirim</button>
-              </div>
-              {dbComments.map(c => (
-                <div key={c.id} style={{ background: "#140b2e", padding: 10, borderRadius: 12, marginTop: 8 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700 }}>{c.user_name}</div>
-                  <div style={{ fontSize: 13, marginTop: 4 }}>{c.text}</div>
-                  <button onClick={() => toggleCommentLike(c)} style={{ background: "transparent", color: "#fff", border: 0, fontSize: 12, marginTop: 6 }}>❤️ {c.likes}</button>
-                </div>
-              ))}
-              {dbComments.length === 0 && <p style={{ fontSize: 12, color: "#888", marginTop: 10 }}>Belum ada komentar. Jadi yang pertama komen!</p>}
-            </div>
-          )}
-          <h3 style={{ marginTop: 20 }}>Episode Lainnya</h3>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10 }}>
-            {sortedVids.map(v => (
-              <div key={v.id} onClick={() => playEp(noEp(v))} style={{ cursor: "pointer" }}>
-                <div style={{ position: "relative", width: "100%", aspectRatio: "9/16", borderRadius: 14, overflow: "hidden", background: "#140b2e", border: noEp(v) === current ? "2px solid #ff2a5a" : "1px solid #2a1a4a" }}>
-                  {v.thumbnail_url ? <img src={v.thumbnail_url} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <video src={v.video_url} muted playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
-                  <span style={{ position: "absolute", top: 8, left: 8, background: "rgba(0,0,0,0.7)", fontSize: 11, padding: "3px 8px", borderRadius: 8 }}>Ep {noEp(v)}</span>
-                  <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><div style={{ width: 40, height: 40, background: "rgba(0,0,0,0.6)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>▶</div></div>
-                </div>
-                <p style={{ fontSize: 12, fontWeight: 700, margin: "6px 0 0" }}>{bersihJudul(v.title)}</p>
-              </div>
-            ))}
-          </div>
+          <div style={{ position: "absolute", left: 10, bottom: 70, right: 70, pointerEvents: "none" }}><div style={{ fontWeight: 800 }}>@azkafar.tv</div><div style={{ fontSize: 12 }}>{curTitle} 🔥 #dramashort #fyp</div>{curDesc && <div style={{ fontSize: 11, color: "#ddd", marginTop: 4, lineHeight: 1.4 }}>{curDesc}</div>}</div>
+          <div onClick={() => setShowSetting(!showSetting)} style={{ padding: "10px 12px", textAlign: "center", cursor: "pointer", color: getLed(current), fontWeight: 800 }}>🎬 Lagi muter: <b>{labelEp(current)}</b> • ⚙️ Kualitas</div>
         </div>
-      ) : (
-        <div>
-          <div style={{ padding: "14px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ fontWeight: 800, fontSize: 20 }}>AZKAFAR<span style={{ color: "#ff2a5a" }}>.TV</span></div>
-            <button onClick={klikProfile} style={{ background: "#2a1a4a", color: "#fff", border: 0, padding: "8px 14px", borderRadius: 20 }}>👤 Admin</button>
-          </div>
-          <div style={{ overflow: "hidden", whiteSpace: "nowrap", background: "#ff2a5a", padding: "6px 0" }}>
-            <div style={{ display: "inline-block", animation: "tickerJalan 20s linear infinite" }}>{TICKER_TEXT}{TICKER_TEXT}</div>
-          </div>
-          <h2 style={{ padding: "20px 14px 10px", margin: 0 }}>Pilih Episode</h2>
-          <div style={{ display: "flex", gap: 12, overflowX: "auto", padding: "10px 14px" }}>
-            {sortedVids.slice(0, 10).map((v: any) => {
-              const n = noEp(v);
-              return (
-                <button key={v.id} onClick={() => playEp(n)} style={{ minWidth: 140, textAlign: "left", background: n === current ? "#ff2a5a" : "#1a0b33", color: "#fff", border: "1px solid #2a1a4a", borderRadius: 14, padding: "10px 12px", cursor: "pointer" }}>
-                  <div style={{ fontSize: 12, opacity: 0.8 }}>Episode {n}</div>
-                  <div style={{ fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{v.title}</div>
-                </button>
-              );
-            })}
-          </div>
-          <h2 style={{ padding: "20px 14px 10px", margin: 0 }}>Semua Video</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10, padding: "0 14px 20px" }}>
-            {sortedVids.map((v: any) => {
-              const n = noEp(v);
-              return (
-                <div key={v.id} onClick={() => playEp(n)} style={{ cursor: "pointer" }}>
-                  <div style={{ position: "relative", width: "100%", aspectRatio: "9/16", borderRadius: 16, overflow: "hidden", background: "#140b2e", border: "1px solid #2a1a4a" }}>
-                    {v.thumbnail_url ? (
-                      <img src={v.thumbnail_url} alt={v.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                    ) : (
-                      <video src={v.video_url} muted playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                    )}
-                    <span style={{ position: "absolute", top: 8, left: 8, background: "rgba(0,0,0,0.7)", color: "#fff", fontSize: 11, padding: "3px 8px", borderRadius: 8 }}>Ep {n}</span>
-                    <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <div style={{ width: 44, height: 44, background: "rgba(0,0,0,0.6)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 18 }}>▶</div>
-                    </div>
-                  </div>
-                  <p style={{ margin: "8px 0 0", fontSize: 13, fontWeight: 700, lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{bersihJudul(v.title)}</p>
-                  <p style={{ margin: "2px 0 0", fontSize: 11, color: "#888" }}>{v.drama}</p>
-                </div>
-              );
-            })}
-          </div>
-          <a href={JASA_URL} target="_blank" style={{ display: "block", margin: "0 14px 20px", background: "#1a0b33", padding: 14, borderRadius: 14, color: "#fff", textDecoration: "none", textAlign: "center" }}>Jasa Buat Drama? Klik Disini</a>
-          <div style={{ padding: "0 14px", textAlign: "center", color: "#888", fontSize: 12 }}>© AZKAFAR.TV - {JUDUL}</div>
+        {showSetting && (<div style={{ marginTop: 12, background: "#0f0a25", borderRadius: 14, padding: 14 }}><div style={{ fontWeight: 900 }}>Kualitas</div><div style={{ display: "flex", gap: 8, margin: "10px 0" }}>{[0.5, 1, 1.5, 2].map(s => (<button key={s} onClick={() => { setSpeed(s); if (videoRef.current) videoRef.current.playbackRate = s; }} style={{ padding: "8px 14px", borderRadius: 999, background: speed === s ? "#ec4899" : "#2a2340", color: "#fff", border: 0, fontWeight: 800 }}>{s}x</button>))}</div><div style={{ display: "flex", gap: 8 }}>{["360P", "720P HD", "1080P"].map(r => (<button key={r} onClick={() => setRes(r)} style={{ padding: "8px 12px", borderRadius: 999, background: res === r ? "#7c3aed" : "#2a2340", color: "#fff", border: 0 }}>{r}</button>))}</div><a href={curVideo} download style={{ display: "block", marginTop: 12, background: "linear-gradient(90deg,#7c3aed,#ec4899)", padding: 12, borderRadius: 12, color: "#fff", fontWeight: 800, textAlign: "center", textDecoration: "none" }}>☁️ Unduh • Tonton Offline</a></div>)}
+        {showComment && <KomenPanel />}
+        <div style={{ display: "flex", gap: 10, marginTop: 12 }}><button onClick={() => playEp(current)} style={{ flex: 1, padding: 13, borderRadius: 12, background: "linear-gradient(90deg,#7c3aed,#ec4899)", color: "#fff", border: 0, fontWeight: 800 }}>▶ Tonton Lagi</button><a href={AD_URL} target="_blank" style={{ flex: 1, padding: 13, borderRadius: 12, border: "1.5px solid #a855f7", color: "#fff", textAlign: "center", textDecoration: "none", fontWeight: 800 }}>Detail ⓘ</a></div>
+        <a href={JASA_URL} target="_blank" style={{ display: "block", margin: "12px 0 0", background: "linear-gradient(90deg,#7c3aed,#22d3ee)", padding: 14, borderRadius: 12, textAlign: "center", color: "#fff", fontWeight: 800, textDecoration: "none", fontSize: 14 }}>🎬 Jasa bikin drama film - Pesan Sekarang 🎬</a>
+        <div style={{ paddingTop: 16 }}>
+          <h3>✨ Pilih Episode - Urut 1 → {maxEp} - LED Warna Warni ✨</h3>
+          <div style={{ fontSize: 11, color: "#aaa", marginBottom: 8 }}>Urutan udah dipaksa 1,2,3,4... ● LED kedip = bisa ditonton. 🔒 = terkunci, harus tonton Ep sebelumnya + buka kunci iklan dulu.</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12 }}>{sortedVids.length > 0 ? sortedVids.map(v => (<TombolEpLed key={v.id} ep={noEp(v)} judul={v.title} />)) : [1, 2, 3, 4].map(n => (<TombolEpLed key={n} ep={n} judul="" terkunci={n > 2} />))}</div>
+          <div style={{ display: "flex", gap: 8, marginTop: 12 }}>{noEp(current) > 1 && <button onClick={() => playEp(noEp(current) - 1)} style={{ flex: 1, padding: 12, borderRadius: 12, background: "#2a2340", color: "#fff", border: 0, fontWeight: 800 }}>← {labelEp(noEp(current) - 1)}</button>}{hasNext && <button onClick={() => { if (!adUnlocked) { setShowAdLock(true); showToast("🔒 Buka kunci iklan dulu!"); return; } playEp(nextEpNum); }} style={{ flex: 1, padding: 12, borderRadius: 12, background: "linear-gradient(90deg,#00e5ff,#7c3aed)", color: "#fff", border: 0, fontWeight: 800 }}>{adUnlocked ? `▶ ${labelEp(nextEpNum)} →` : `🔒 ${labelEp(nextEpNum)} → Buka Kunci Dulu`}</button>}</div>
         </div>
-      )}
-      {toast && <div style={{ position: "fixed", bottom: 90, left: "50%", transform: "translateX(-50%)", background: "#fff", color: "#000", padding: "10px 16px", borderRadius: 20, fontSize: 13, fontWeight: 600, zIndex: 99 }}>{toast}</div>}
-      {showAdminGate && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.8)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 16 }}>
-          <div style={{ background: "#140b2e", padding: 20, borderRadius: 16, width: "100%", maxWidth: 360 }}>
-            <h3>🔐 Login Admin - Hanya Admin</h3>
-            <p style={{ fontSize: 12, color: "#aaa" }}>Penonton tidak bisa masuk sini. Masukkan password Admin.</p>
-            <input type="password" value={adminGatePass} onChange={e => setAdminGatePass(e.target.value)} placeholder="Password Admin" style={{ width: "100%", padding: 12, borderRadius: 10, border: "1px solid #333", background: "#0a0618", color: "#fff", marginTop: 10, boxSizing: "border-box" }} />
-            {adminError && <p style={{ color: "#ff6a6a", fontSize: 13 }}>{adminError}</p>}
-            <button onClick={masukAdmin} style={{ width: "100%", background: "#ff2a5a", color: "#fff", border: 0, padding: 12, borderRadius: 10, marginTop: 12, fontWeight: 700 }}>MASUK ADMIN</button>
-            <button onClick={() => setShowAdminGate(false)} style={{ width: "100%", background: "transparent", color: "#888", border: 0, padding: 10, marginTop: 6 }}>Batal - Kembali Nonton</button>
-          </div>
-        </div>
-      )}
+      </div>
+      {showAdLock && <AdLockOverlay />}
+      {toast && <div style={{ position: "fixed", bottom: 90, left: "50%", transform: "translateX(-50%)", background: "#000", border: "1px solid #ec4899", padding: "10px 16px", borderRadius: 999, zIndex: 3000 }}>{toast}</div>}
+      <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "#000", borderTop: "1px solid rgba(255,255,255,.15)", display: "flex", justifyContent: "space-around", padding: "8px 0 10px" }}>
+        <div onClick={goBeranda} style={{ textAlign: "center" }}><div style={{ fontSize: 22 }}>🏠</div><div style={{ fontSize: 11 }}>Beranda</div></div>
+        <div onClick={() => playEp(1)} style={{ textAlign: "center" }}><div style={{ fontSize: 22 }}>▶️</div><div style={{ fontSize: 11 }}>Shorts</div></div>
+        <div onClick={klikProfile} style={{ textAlign: "center" }}><div style={{ fontSize: 22 }}>➕</div><div style={{ fontSize: 11 }}>Upload</div></div>
+        <div onClick={() => setShowComment(true)} style={{ textAlign: "center" }}><div style={{ fontSize: 22 }}>💬</div><div style={{ fontSize: 11 }}>Kotak Masuk</div></div>
+        <div onClick={klikProfile} style={{ textAlign: "center", position: "relative" }}><div style={{ fontSize: 22 }}>👤</div><div style={{ fontSize: 11 }}>Profile</div><div style={{ position: "absolute", top: -2, right: 8, background: "#ec4899", color: "#fff", fontSize: 8, padding: "1px 5px", borderRadius: 999, fontWeight: 900 }}>ADMIN</div></div>
+      </div>
+      {showProfile && (<div onClick={() => setShowProfile(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.7)", zIndex: 1000, display: "flex", alignItems: "flex-end", justifyContent: "center" }}><div onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: 480, background: "#140b2e", borderRadius: "20px 20px 0 0", padding: 20 }}><div style={{ display: "flex", gap: 12, alignItems: "center" }}><img src={AVATAR} onError={(e)=>{ (e.target as any).src = AVATAR_FALLBACK }} style={{ width: 56, height: 56, borderRadius: "50%", objectFit: "cover", border: "2px solid #ec4899" }} /><div><div style={{ fontWeight: 900 }}>@azkafar.tv</div><div style={{ fontSize: 12, color: "#aaa" }}>AZKAFAR.TV • Koin: {koin.toLocaleString("id-ID")}</div></div></div><button onClick={() => setShowHadiah(true)} style={{ width: "100%", marginTop: 14, background: "#facc15", color: "#000", border: 0, padding: 12, borderRadius: 12, fontWeight: 900 }}>🎁 Lihat Misi Harian</button><button onClick={klikProfile} style={{ width: "100%", marginTop: 8, background: "linear-gradient(90deg,#7c3aed,#ec4899)", color: "#fff", border: 0, padding: 12, borderRadius: 12, fontWeight: 900 }}>🔐 Masuk Admin - Edit Aplikasi</button><button onClick={() => setShowProfile(false)} style={{ width: "100%", marginTop: 8, background: "#2a2340", color: "#fff", border: 0, padding: 12, borderRadius: 12 }}>Tutup</button></div></div>)}
+      {showHadiah && (<div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.8)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}><MisiPanel /></div>)}
+      {showShare && <ShareSheet />}
+      {showAdminGate && <AdminGate />}
+      {tidakTertarik && <div style={{ position: "fixed", bottom: 90, left: "50%", transform: "translateX(-50%)", background: "#333", padding: "8px 14px", borderRadius: 999, fontSize: 12, zIndex: 3000 }}>Video ini disembunyikan</div>}
     </div>
   );
 }
